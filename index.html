@@ -457,7 +457,10 @@
       </div>
 
       <div id="tearSettingsCard" class="card">
-        <div class="section-label">랑데뷰 화이트 물성 설정</div>
+        <div class="section-label">
+          <span>랑데뷰 화이트 물성 설정</span>
+          <button id="resetTearSettingsBtn" class="chip" style="flex:0 0 auto; padding:4px 10px; font-size:11px;" type="button">기본값 초기화</button>
+        </div>
 
         <div class="tool-grid" style="grid-template-columns: 1fr 1fr;">
           <button id="tearModeFullBtn" class="seg-btn active" type="button">끝까지 찢기</button>
@@ -560,6 +563,7 @@
   const roughRange = document.getElementById('roughRange');
   const gapRange = document.getElementById('gapRange');
   const twistRange = document.getElementById('twistRange');
+  const resetTearSettingsBtn = document.getElementById('resetTearSettingsBtn');
   const deckleVal = document.getElementById('deckleVal');
   const roughVal = document.getElementById('roughVal');
   const gapVal = document.getElementById('gapVal');
@@ -631,6 +635,20 @@
   }
   [deckleRange, roughRange, gapRange, twistRange, attachScaleRange].forEach(el => {
     el.addEventListener('input', updateLabels);
+  });
+  resetTearSettingsBtn.addEventListener('click', () => {
+    deckleRange.value = 10;
+    roughRange.value = 8;
+    gapRange.value = 0;
+    twistRange.value = 0;
+    tearScope = 'full';
+    tearModeFullBtn.classList.add('active');
+    tearModePartialBtn.classList.remove('active');
+    if (mode === 'tear' && !panMode) {
+      hintPill.textContent = '사진 위를 가로질러 선을 그으면 끝까지 찢어집니다';
+    }
+    updateLabels();
+    statusMsg.textContent = '물성 설정을 기본값으로 되돌렸습니다.';
   });
   updateLabels();
 
