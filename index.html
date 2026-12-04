@@ -948,13 +948,17 @@
   stageWrap.addEventListener('pointerup', endPointer);
   stageWrap.addEventListener('pointercancel', endPointer);
 
-  // Random tear buttons: Line mode vs Shape mode
+  // Random tear buttons: Line mode (12 diverse patterns) vs Shape mode
   let lastLinePattern = '';
   randomLineTearBtn.addEventListener('click', () => {
     if (!workCanvas) return;
     const w = workCanvas.width;
     const h = workCanvas.height;
-    const patterns = ['wave', 'corner_arc', 'zigzag', 'line'];
+    const patterns = [
+      'wave', 'multi_wave', 'diag_curve', 'corner_arc', 'corner_cut',
+      'u_dip', 'step_tear', 'zigzag', 'lightning', 'edge_slice',
+      'random_walk', 'line'
+    ];
     const pool = patterns.filter(p => p !== lastLinePattern);
     const pick = pool[Math.floor(Math.random() * pool.length)];
     lastLinePattern = pick;
@@ -1029,6 +1033,149 @@
         }
       }
       applyRendezvousTear(pts, '불규칙 지그재그');
+    } else if (pick === 'multi_wave') {
+      const horizontal = Math.random() > 0.45;
+      const pts = [];
+      const steps = 18;
+      const cycles = 2.2 + Math.random() * 1.6;
+      const ampRatio = 0.04 + Math.random() * 0.08;
+      const phase = Math.random() * Math.PI * 2;
+      if (horizontal) {
+        const baseY = h * (0.24 + Math.random() * 0.52);
+        const amp = h * ampRatio;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          pts.push({ x: w * t, y: baseY + Math.sin(t * Math.PI * cycles + phase) * amp });
+        }
+      } else {
+        const baseX = w * (0.24 + Math.random() * 0.52);
+        const amp = w * ampRatio;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          pts.push({ x: baseX + Math.sin(t * Math.PI * cycles + phase) * amp, y: h * t });
+        }
+      }
+      applyRendezvousTear(pts, '다중 물결 곡선');
+    } else if (pick === 'diag_curve') {
+      const flip = Math.random() > 0.5;
+      const p0 = flip ? { x: 0, y: h * (0.05 + Math.random() * 0.3) } : { x: w, y: h * (0.05 + Math.random() * 0.3) };
+      const p2 = flip ? { x: w, y: h * (0.65 + Math.random() * 0.3) } : { x: 0, y: h * (0.65 + Math.random() * 0.3) };
+      const bend = (Math.random() > 0.5 ? 1 : -1) * Math.min(w, h) * (0.15 + Math.random() * 0.22);
+      const midX = (p0.x + p2.x) * 0.5 + bend * 0.7;
+      const midY = (p0.y + p2.y) * 0.5 + bend;
+      const pts = [];
+      for (let i = 0; i <= 12; i++) {
+        const t = i / 12;
+        const u = 1 - t;
+        pts.push({
+          x: u * u * p0.x + 2 * u * t * midX + t * t * p2.x,
+          y: u * u * p0.y + 2 * u * t * midY + t * t * p2.y
+        });
+      }
+      applyRendezvousTear(pts, '대각 활 곡선');
+    } else if (pick === 'corner_cut') {
+      const corner = Math.floor(Math.random() * 4);
+      const rx = w * (0.32 + Math.random() * 0.45);
+      const ry = h * (0.32 + Math.random() * 0.45);
+      const pts = [];
+      if (corner === 0) pts.push({ x: rx, y: 0 }, { x: 0, y: ry });
+      else if (corner === 1) pts.push({ x: w - rx, y: 0 }, { x: w, y: ry });
+      else if (corner === 2) pts.push({ x: w - rx, y: h }, { x: w, y: h - ry });
+      else pts.push({ x: rx, y: h }, { x: 0, y: h - ry });
+      applyRendezvousTear(pts, '모서리 사선');
+    } else if (pick === 'u_dip') {
+      const edge = Math.floor(Math.random() * 4);
+      const span = 0.25 + Math.random() * 0.45;
+      const start = 0.1 + Math.random() * (0.8 - span);
+      const depth = 0.25 + Math.random() * 0.45;
+      const pts = [];
+      const segs = 14;
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const curve = Math.sin(t * Math.PI);
+        if (edge === 0) pts.push({ x: w * (start + span * t), y: h * (depth * curve) - (i === 0 || i === segs ? 10 : 0) });
+        else if (edge === 1) pts.push({ x: w * (start + span * t), y: h * (1 - depth * curve) + (i === 0 || i === segs ? 10 : 0) });
+        else if (edge === 2) pts.push({ x: w * (depth * curve) - (i === 0 || i === segs ? 10 : 0), y: h * (start + span * t) });
+        else pts.push({ x: w * (1 - depth * curve) + (i === 0 || i === segs ? 10 : 0), y: h * (start + span * t) });
+      }
+      applyRendezvousTear(pts, 'U자 파임');
+    } else if (pick === 'step_tear') {
+      const horizontal = Math.random() > 0.5;
+      const pts = [];
+      if (horizontal) {
+        const y1 = h * (0.2 + Math.random() * 0.25);
+        const y2 = h * (0.55 + Math.random() * 0.25);
+        const flipY = Math.random() > 0.5;
+        const ya = flipY ? y1 : y2;
+        const yb = flipY ? y2 : y1;
+        const xTurn = w * (0.3 + Math.random() * 0.4);
+        const xTurn2 = Math.min(w * 0.9, xTurn + w * (0.04 + Math.random() * 0.12));
+        pts.push({ x: 0, y: ya }, { x: xTurn, y: ya }, { x: xTurn2, y: yb }, { x: w, y: yb });
+      } else {
+        const x1 = w * (0.2 + Math.random() * 0.25);
+        const x2 = w * (0.55 + Math.random() * 0.25);
+        const flipX = Math.random() > 0.5;
+        const xa = flipX ? x1 : x2;
+        const xb = flipX ? x2 : x1;
+        const yTurn = h * (0.3 + Math.random() * 0.4);
+        const yTurn2 = Math.min(h * 0.9, yTurn + h * (0.04 + Math.random() * 0.12));
+        pts.push({ x: xa, y: 0 }, { x: xa, y: yTurn }, { x: xb, y: yTurn2 }, { x: xb, y: h });
+      }
+      applyRendezvousTear(pts, '계단식 꺾임');
+    } else if (pick === 'lightning') {
+      const horizontal = Math.random() > 0.4;
+      const pts = [];
+      const count = 9 + Math.floor(Math.random() * 6);
+      if (horizontal) {
+        const baseY = h * (0.25 + Math.random() * 0.5);
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          const dir = i % 2 === 0 ? 1 : -1;
+          pts.push({
+            x: w * t + (i > 0 && i < count ? (Math.random() - 0.5) * w * 0.05 : 0),
+            y: baseY + dir * h * (0.03 + Math.random() * 0.18)
+          });
+        }
+      } else {
+        const baseX = w * (0.25 + Math.random() * 0.5);
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          const dir = i % 2 === 0 ? 1 : -1;
+          pts.push({
+            x: baseX + dir * w * (0.03 + Math.random() * 0.18),
+            y: h * t + (i > 0 && i < count ? (Math.random() - 0.5) * h * 0.05 : 0)
+          });
+        }
+      }
+      applyRendezvousTear(pts, '급격한 번개선');
+    } else if (pick === 'edge_slice') {
+      const edge = Math.floor(Math.random() * 4);
+      const m1 = 0.08 + Math.random() * 0.12;
+      const m2 = 0.08 + Math.random() * 0.12;
+      let pts = [];
+      if (edge === 0) pts = [{ x: 0, y: h * m1 }, { x: w * 0.5, y: h * ((m1 + m2) * 0.5 + (Math.random() - 0.5) * 0.08) }, { x: w, y: h * m2 }];
+      else if (edge === 1) pts = [{ x: 0, y: h * (1 - m1) }, { x: w * 0.5, y: h * (1 - (m1 + m2) * 0.5 + (Math.random() - 0.5) * 0.08) }, { x: w, y: h * (1 - m2) }];
+      else if (edge === 2) pts = [{ x: w * m1, y: 0 }, { x: w * ((m1 + m2) * 0.5 + (Math.random() - 0.5) * 0.08), y: h * 0.5 }, { x: w * m2, y: h }];
+      else pts = [{ x: w * (1 - m1), y: 0 }, { x: w * (1 - (m1 + m2) * 0.5 + (Math.random() - 0.5) * 0.08), y: h * 0.5 }, { x: w * (1 - m2), y: h }];
+      applyRendezvousTear(pts, '가장자리 훑기');
+    } else if (pick === 'random_walk') {
+      const horizontal = Math.random() > 0.45;
+      const pts = [];
+      const steps = 16;
+      if (horizontal) {
+        let cy = h * (0.25 + Math.random() * 0.5);
+        for (let i = 0; i <= steps; i++) {
+          pts.push({ x: w * (i / steps), y: cy });
+          cy = Math.max(h * 0.08, Math.min(h * 0.92, cy + (Math.random() - 0.5) * h * 0.24));
+        }
+      } else {
+        let cx = w * (0.25 + Math.random() * 0.5);
+        for (let i = 0; i <= steps; i++) {
+          pts.push({ x: cx, y: h * (i / steps) });
+          cx = Math.max(w * 0.08, Math.min(w * 0.92, cx + (Math.random() - 0.5) * w * 0.24));
+        }
+      }
+      applyRendezvousTear(pts, '자유 불규칙선');
     } else {
       const horizontal = Math.random() > 0.35;
       let pts = [];
