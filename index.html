@@ -459,6 +459,11 @@
       <div id="tearSettingsCard" class="card">
         <div class="section-label">랑데뷰 화이트 물성 설정</div>
 
+        <div class="tool-grid" style="grid-template-columns: 1fr 1fr;">
+          <button id="tearModeFullBtn" class="seg-btn active" type="button">끝까지 찢기</button>
+          <button id="tearModePartialBtn" class="seg-btn" type="button">그은 만큼만 찢기</button>
+        </div>
+
         <div class="slider-row">
           <div class="slider-head">
             <span>순백 종이결 너비 (속살)</span>
@@ -530,6 +535,26 @@
   const randomLineTearBtn = document.getElementById('randomLineTearBtn');
   const randomShapeTearBtn = document.getElementById('randomShapeTearBtn');
   const sampleBtn = document.getElementById('sampleBtn');
+  const tearModeFullBtn = document.getElementById('tearModeFullBtn');
+  const tearModePartialBtn = document.getElementById('tearModePartialBtn');
+
+  let tearScope = 'full'; // 'full' | 'partial'
+  tearModeFullBtn.addEventListener('click', () => {
+    tearScope = 'full';
+    tearModeFullBtn.classList.add('active');
+    tearModePartialBtn.classList.remove('active');
+    if (mode === 'tear' && !panMode) {
+      hintPill.textContent = '사진 위를 가로질러 선을 그으면 끝까지 찢어집니다';
+    }
+  });
+  tearModePartialBtn.addEventListener('click', () => {
+    tearScope = 'partial';
+    tearModePartialBtn.classList.add('active');
+    tearModeFullBtn.classList.remove('active');
+    if (mode === 'tear' && !panMode) {
+      hintPill.textContent = '그은 선 구간만큼만 부분적으로 찢어집니다';
+    }
+  });
 
   const deckleRange = document.getElementById('deckleRange');
   const roughRange = document.getElementById('roughRange');
@@ -933,6 +958,8 @@
       const closeThresh = Math.max(55, Math.min(workCanvas.width, workCanvas.height) * 0.08);
       if (strokePoints.length > 10 && closeDist <= closeThresh && totalLen > closeThresh * 2.5) {
         applyClosedShapeTear(strokePoints, '자유 도형');
+      } else if (tearScope === 'partial') {
+        applyPartialTear(strokePoints);
       } else {
         applyRendezvousTear(strokePoints);
       }
@@ -1773,6 +1800,154 @@
     statusMsg.textContent = label
       ? `무작위 찢기 적용: ${label}`
       : '도형 찢기 적용 완료';
+  }
+
+  // --- Core Algorithm 1-C: Partial Slit Tear (only along the drawn stroke) ---
+  function applyPartialTear(rawPoints) {
+    pushHistory();
+    const deckleWidth = Number(deckleRange.value);
+    const roughness = Number(roughRange.value);
+    const gapPx = Number(gapRange.value);
+
+    // Resample finely every ~3px without extending to edges
+    const resampled = [];
+    const STEP = 3;
+    for (let i = 0; i < rawPoints.length - 1; i++) {
+      const a = rawPoints[i];
+      const b = rawPoints[i + 1];
+      const segLen = Math.hypot(b.x - a.x, b.y - a.y);
+      const steps = Math.max(1, Math.floor(segLen / STEP));
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps;
+        resampled.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      }
+    }
+    resampled.push(rawPoints[rawPoints.length - 1]);
+    if (resampled.length < 4) return;
+
+    const N = resampled.length;
+    const tearPts = [];
+    let macro = 0, mid = 0, micro = 0;
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1);
+      const taper = Math.min(1, Math.sin(Math.PI * t) * 2.4);
+      const prev = resampled[Math.max(0, i - 1)];
+      const next = resampled[Math.min(N - 1, i + 1)];
+      const dx = next.x - prev.x;
+      const dy = next.y - prev.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+
+      macro = macro * 0.92 + (Math.random() - 0.5) * roughness * 1.2;
+      mid = mid * 0.62 + (Math.random() - 0.5) * roughness * 1.0;
+      micro = (Math.random() - 0.5) * roughness * 0.55;
+      const offset = (macro + mid + micro) * taper;
+
+      tearPts.push({
+        x: resampled[i].x + nx * offset,
+        y: resampled[i].y + ny * offset,
+        nx,
+        ny,
+        taper
+      });
+    }
+
+    const g = workCanvas.getContext('2d');
+    const pat = g.createPattern(pulpPatternCanvas, 'repeat');
+
+    function drawSideDeckle(sideSign, biasSeed) {
+      const edgePts = [];
+      let wave = deckleWidth * biasSeed;
+      let fine = 0;
+      for (let i = 0; i < N; i++) {
+        const tp = tearPts[i];
+        const target = deckleWidth * (0.25 + 1.1 * Math.abs(Math.sin(i * 0.05 + biasSeed * 6)));
+        wave = wave * 0.85 + target * 0.15;
+        fine = fine * 0.45 + (Math.random() - 0.5) * deckleWidth * 0.45;
+        const wOff = Math.max(0.5, wave + fine) * tp.taper;
+        edgePts.push({
+          x: tp.x + tp.nx * sideSign * wOff,
+          y: tp.y + tp.ny * sideSign * wOff
+        });
+      }
+
+      g.save();
+      g.beginPath();
+      g.moveTo(tearPts[0].x, tearPts[0].y);
+      for (let i = 1; i < N; i++) g.lineTo(tearPts[i].x, tearPts[i].y);
+      for (let i = N - 1; i >= 0; i--) g.lineTo(edgePts[i].x, edgePts[i].y);
+      g.closePath();
+
+      g.fillStyle = pat || '#faf9f6';
+      g.fill();
+
+      // Emulsion lip shadow
+      g.beginPath();
+      g.moveTo(edgePts[0].x, edgePts[0].y);
+      for (let i = 1; i < N; i++) g.lineTo(edgePts[i].x, edgePts[i].y);
+      g.strokeStyle = 'rgba(20, 20, 24, 0.22)';
+      g.lineWidth = 1.0;
+      g.stroke();
+
+      // Fine paper fiber fuzz
+      for (let i = 2; i < N - 2; i += 2) {
+        if (Math.random() > 0.35 && tearPts[i].taper > 0.2) {
+          const tp = tearPts[i];
+          const fLen = (1.5 + Math.random() * 4.5) * tp.taper;
+          g.beginPath();
+          g.moveTo(tp.x, tp.y);
+          g.lineTo(
+            tp.x + tp.nx * (-sideSign) * fLen + (Math.random() - 0.5) * 2.5,
+            tp.y + tp.ny * (-sideSign) * fLen + (Math.random() - 0.5) * 2.5
+          );
+          g.strokeStyle = 'rgba(250, 249, 246, 0.8)';
+          g.lineWidth = 0.7;
+          g.stroke();
+        }
+      }
+      g.restore();
+    }
+
+    drawSideDeckle(1, 0.75 + Math.random() * 0.4);
+    drawSideDeckle(-1, 0.35 + Math.random() * 0.35);
+
+    // Central slit opening (transparent cutout when gap > 0, crisp shadow slit when gap == 0)
+    g.save();
+    if (gapPx > 0) {
+      const slitLeft = [];
+      const slitRight = [];
+      const halfOpen = Math.max(1.2, gapPx * 0.28);
+      for (let i = 0; i < N; i++) {
+        const tp = tearPts[i];
+        const o = halfOpen * tp.taper;
+        slitLeft.push({ x: tp.x + tp.nx * o, y: tp.y + tp.ny * o });
+        slitRight.push({ x: tp.x - tp.nx * o, y: tp.y - tp.ny * o });
+      }
+      g.beginPath();
+      g.moveTo(slitLeft[0].x, slitLeft[0].y);
+      for (let i = 1; i < N; i++) g.lineTo(slitLeft[i].x, slitLeft[i].y);
+      for (let i = N - 1; i >= 0; i--) g.lineTo(slitRight[i].x, slitRight[i].y);
+      g.closePath();
+      g.globalCompositeOperation = 'destination-out';
+      g.fill();
+      g.globalCompositeOperation = 'source-over';
+      g.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+      g.lineWidth = 1.2;
+      g.stroke();
+    } else {
+      g.beginPath();
+      g.moveTo(tearPts[0].x, tearPts[0].y);
+      for (let i = 1; i < N; i++) g.lineTo(tearPts[i].x, tearPts[i].y);
+      g.strokeStyle = 'rgba(12, 12, 16, 0.55)';
+      g.lineWidth = 1.4;
+      g.lineCap = 'round';
+      g.stroke();
+    }
+    g.restore();
+
+    renderMain();
+    statusMsg.textContent = '그은 구간 부분 찢기 적용 완료';
   }
 
   // --- Core Algorithm 2: Red Thread Stitch + Single Punching ---
