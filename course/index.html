@@ -350,9 +350,12 @@ pre b{color:var(--accent);font-weight:400}
       <table>
         <thead><tr><th>재료</th><th>내용</th><th>이 강의에서의 역할</th></tr></thead>
         <tbody>
+          <tr><td><strong>카메라 2바디</strong></td><td>a7 V(a7m5) · a7R V(a7r5)</td><td>A캠 정면, B캠 30도 측면 — 둘 다 10bit 4:2:2</td></tr>
+          <tr><td><strong>렌즈</strong></td><td>24-70mm F2.8 GM II · 70-200mm F2.8 GM II</td><td>바스트·공간 / 측면 클로즈업·손 디테일</td></tr>
+          <tr><td><strong>드론·액션</strong></td><td>DJI 드론 · Osmo Action 6</td><td>공간 소개 B-roll / 메이킹·현장 스케치</td></tr>
+          <tr><td><strong>오디오</strong></td><td>Zoom F2(+F2-BT) · DJI Mic 2 / Mic Mini</td><td>인터뷰 목소리 본체 / 질문자·백업</td></tr>
           <tr><td>1차 파일럿</td><td>어머님, 아버님 개별 인터뷰</td><td>방법 A(1인 싱크) 연습, 인서트 소스</td></tr>
           <tr><td>2차 파일럿</td><td>어머님·아버님·두 분 함께</td><td>최종 편집의 뼈대, 교차 편집 연습</td></tr>
-          <tr><td>Zoom F2</td><td>32bit float 라발리에 녹음</td><td>인터뷰 목소리의 본체</td></tr>
           <tr><td>B-roll</td><td>현장 보조 화면</td><td>점프컷 가리기, 호흡 만들기</td></tr>
         </tbody>
       </table>
@@ -394,6 +397,35 @@ pre b{color:var(--accent);font-weight:400}
 
     <p class="lead">사진과 가장 크게 갈리는 지점은 <strong>셔터</strong>입니다. 사진에서 좋은 습관이 영상에서는 나쁜 결과를 만듭니다. 여기만 넘기면 나머지는 사진 감각으로 됩니다.</p>
 
+    <h2><span class="num">1.0</span>내 장비 기준 실전 세팅 — 두 바디 · GM 렌즈 · 드론 · F2</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>역할</th><th>장비</th><th>맡기는 일</th><th>핵심 설정</th></tr></thead>
+        <tbody>
+          <tr><td><strong>A캠</strong></td><td>a7 V(a7m5) + <strong>24-70mm F2.8 GM II</strong></td><td>정면 인터뷰 바스트, 공간감</td><td>4K 24p · 4:2:2 10bit · S-Cinetone</td></tr>
+          <tr><td><strong>B캠</strong></td><td>a7R V(a7r5) + <strong>70-200mm F2.8 GM II</strong></td><td>30도 측면 클로즈업, 표정·손</td><td>같은 프로파일·같은 Kelvin</td></tr>
+          <tr><td>메이킹</td><td>DJI Osmo Action 6</td><td>삼각대 무인 거치, 작업 모습</td><td>4K 24p · 일반 색</td></tr>
+          <tr><td>오디오 주력</td><td>Zoom F2 / F2-BT</td><td>어르신 핀마이크</td><td>48kHz · 32bit float</td></tr>
+          <tr><td>오디오 보조</td><td>DJI Mic 2 / Mic Mini</td><td>질문자·앰비언스·백업</td><td>Mic 2는 내장 녹음 있음</td></tr>
+          <tr><td>기준</td><td><strong>18% 그레이 카드</strong></td><td>두 바디 WB·노출 통일</td><td>촬영 전 한 컷</td></tr>
+          <tr><td>지지·리그</td><td>Leofoto LX-324CT + Benro GD3WH / Falcam·Tilta</td><td>인터뷰 고정, 전환·장시간 전원</td><td>삼각대면 손떨방 끔</td></tr>
+          <tr><td>편집·미디어</td><td>MacBook Pro 16" M2 Max / CFexpress A·V90 SD</td><td>4K 10bit 편집, 2슬롯 백업</td><td>XAVC S-I는 V90</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="good">
+      <b>왜 A캠이 a7 V, B캠이 a7R V인가</b>
+      A캠(a7 V + 24-70)은 4K 60p까지 크롭 없이 7K 오버샘플로 찍히고, 24-70은 정면 바스트와 공간을 함께 담기에 좋습니다. B캠(a7R V + 70-200)은 30도 옆에서 멀리 당겨 표정·손을 크게 담습니다 — 인물이 카메라를 덜 의식합니다. 1캠으로 찍는 날은 A캠 조합만 씁니다.
+    </div>
+    <div class="warn">
+      <b>8bit 경고는 해당 없습니다</b>
+      a7 V·a7R V 모두 <strong>10bit 4:2:2</strong>입니다. 8bit는 이제 “메뉴 실수”로만 존재합니다 — 촬영 전 <code>기록 설정</code>에 <code>4:2:2 10bit</code>가 붙었는지 확인하십시오(1.3). 8K만 4:2:0 10bit입니다.
+    </div>
+    <div class="note">
+      <b>두 바디 삼일치</b>
+      같은 픽처 프로파일 · 같은 프레임레이트(24p·1/50) · 같은 Kelvin과 노출. <strong>18% 그레이 카드</strong>를 두 대에 비춰 커스텀 WB를 잡으면 5강 색 맞추기 시간이 10분의 1로 줄어듭니다.
+    </div>
+
     <h2><span class="num">1.1</span>영상은 ‘초당 사진’이다</h2>
     <p>영상은 1초에 24장, 30장, 60장의 정지 사진을 연속으로 넘기는 것입니다. 사진가에게 이것만 이해되면 나머지는 대부분 연결됩니다.</p>
     <ul>
@@ -416,6 +448,24 @@ pre b{color:var(--accent);font-weight:400}
     <div class="good">
       <b>결정</b>
       파일럿과 앞으로의 인물 기록영상은 <strong>24p</strong>. 행사 스케치는 30p. 슬로모션용 B-roll만 60p로 찍어 24p 시퀀스에서 40%로 늘립니다.
+    </div>
+
+    <h3>두 바디의 4K는 크롭이 다르다</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>기록</th><th>a7R V</th><th>a7 V</th></tr></thead>
+        <tbody>
+          <tr><td>4K 24p / 30p</td><td>풀프레임 폭</td><td>풀프레임 폭 (7K 오버샘플)</td></tr>
+          <tr><td>4K 60p</td><td><strong>약 1.2배 크롭</strong></td><td>풀프레임 폭</td></tr>
+          <tr><td>4K 120p</td><td>없음 (HD 120p)</td><td><strong>Super 35 크롭</strong></td></tr>
+          <tr><td>8K 24p</td><td>있음 (1.2배 크롭 · 4:2:0 10bit)</td><td>없음</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>크롭은 화각을 좁힙니다. 24-70을 a7R V의 4K 60p에 물리면 24mm가 약 29mm, 70mm가 약 84mm. 반대로 <strong>70-200은 크롭이 이득</strong>입니다 — a7R V의 4K 60p에서 200mm가 약 240mm가 되어 멀리서 표정만 담을 수 있습니다.</p>
+    <div class="note">
+      <b>그래서 실무는</b>
+      인터뷰는 두 바디 모두 <strong>24p</strong>(크롭 없음). 슬로모션 재료는 <strong>a7 V의 4K 120p</strong>(24p 시퀀스에서 20% = 5배 슬로우). 두 바디를 함께 돌릴 때는 반드시 <strong>같은 프레임레이트</strong>.
     </div>
 
     <h2><span class="num">1.2</span>180도 셔터 법칙</h2>
@@ -448,31 +498,40 @@ pre b{color:var(--accent);font-weight:400}
         </tbody>
       </table>
     </div>
-    <p>가변 ND(VND) 하나가 현장에서 가장 편합니다. 다만 저가형 X자형 VND는 색이 갈라지거나 해상도가 떨어질 수 있으니, 4×4 홀더에 <strong>ND 0.6 / 0.9 / 1.2</strong>를 준비하는 편이 결과가 좋습니다.</p>
+    <p>가변 ND(VND) 하나가 현장에서 가장 편합니다. 다만 저가형 X자형 VND는 색이 갈라지거나 해상도가 떨어질 수 있으니, 4×4 홀더에 <strong>ND 0.6 / 0.9 / 1.2</strong>를 준비하는 편이 결과가 좋습니다. <strong>24-70 GM II는 82mm, 70-200 GM II는 77mm</strong>이므로 <strong>82mm 필터 + 77→82 스텝업 링</strong> 하나면 두 렌즈를 다 덮습니다.</p>
 
     <div class="warn">
       <b>한국의 함정 — 실내 형광등</b>
       국내 전원은 60Hz입니다. 형광등·LED 아래에서 <strong>1/50</strong>은 조명 깜빡임과 어긋나 화면이 미세하게 명멸할 수 있습니다. 실내에서는 <strong>1/60</strong>이 안전합니다(60Hz의 배수). 모션블러 차이는 눈에 띄지 않습니다.
     </div>
 
-    <h2><span class="num">1.3</span>픽처 프로파일 — JPG로 찍을까, RAW로 찍을까</h2>
+    <h2><span class="num">1.3</span>픽처 프로파일 — 두 바디에서 무엇을 고를까</h2>
+    <p>a7 V·a7R V 모두 <strong>10bit 4:2:2</strong>로 기록합니다. 그래서 기준은 “8bit라서 위험하다”가 아니라 <strong>“후반을 얼마나 할 것인가”</strong> 입니다.</p>
     <div class="tw">
       <table>
-        <thead><tr><th>프로파일</th><th>성격</th><th>사진 비유</th><th>판단</th></tr></thead>
+        <thead><tr><th>프로파일</th><th>고르는 곳</th><th>성격</th><th>판단</th></tr></thead>
         <tbody>
-          <tr><td><strong>Standard / 표준</strong></td><td>카메라가 대비·채도를 어느 정도 완성</td><td>JPG</td><td><strong>지금의 기본</strong></td></tr>
-          <tr><td>Neutral / Portrait</td><td>담백한 계조</td><td>저채도 JPG</td><td>인물 피부톤에 좋음</td></tr>
-          <tr><td>S-Log3 · C-Log3 · V-Log</td><td>계조를 넓게 눌러 기록</td><td>RAW</td><td>10bit 4:2:2일 때만</td></tr>
-          <tr><td>HLG</td><td>HDR TV 기준</td><td>RAW에 가까움</td><td>일반 납품엔 불필요</td></tr>
+          <tr><td><strong>S-Cinetone</strong></td><td>두 바디 모두 <strong>PP11</strong></td><td>시네마 감마. 피부톤이 카메라에서 바로 정리됨</td><td><strong>파일럿 기본</strong></td></tr>
+          <tr><td>Creative Look ST / FL</td><td>색/톤 → Creative Look (PP 끔)</td><td>ST=표준, FL=필름적 대비</td><td>밝고 또렷한 납품</td></tr>
+          <tr><td><strong>S-Log3</strong> (S-Gamut3.Cine)</td><td>a7R V·a7 V <strong>PP8</strong> (a7 V는 Log Shooting도)</td><td>계조를 넓게 눌러 담음 · 10bit라 밴딩 없음</td><td>야외·색을 직접 잡을 때</td></tr>
+          <tr><td>HLG</td><td>PP10</td><td>HDR TV 기준</td><td>일반 납품엔 불필요</td></tr>
         </tbody>
       </table>
     </div>
-    <p><strong>파일럿과 현장 안정성을 기준으로 지금은 Standard를 쓰십시오.</strong> 이유는 세 가지입니다.</p>
-    <ol>
-      <li><strong>8bit 카메라에서 Log는 오히려 손해입니다.</strong> 넓은 계조를 8bit에 억지로 눌러 담아 하늘 같은 완만한 그라데이션에서 계단현상(밴딩)이 생기고, 어두운 곳을 끌어올리면 노이즈가 드러납니다. 사진의 14bit RAW와 같은 여유가 없습니다.</li>
-      <li><strong>Log는 후반 작업이 필수입니다.</strong> 변환 LUT를 걸고 색을 다시 세워야 제 색이 나옵니다. 편집이 처음인 단계에서 색 문제까지 떠안을 이유가 없습니다.</li>
-      <li><strong>납품 일정이 있습니다.</strong> 표준 프로파일은 카메라에서 나온 색이 곧 결과물의 출발점이라 짧은 시간에 안정적인 결과가 나옵니다.</li>
-    </ol>
+    <p><strong>기본값은 S-Cinetone(PP11).</strong> 카메라에서 나온 피부톤이 그대로 쓸 만하고, 10bit 여유가 남아 노출을 조금 틀려도 루메트리에서 되살아납니다.</p>
+    <div class="warn">
+      <b>촬영 전 10초 — 기록 설정 확인</b>
+      <code>메뉴 → 촬영 → 화질/기록 → 동영상 설정 → 기록 설정</code>. 목록에서 <strong><code>4:2:2 10bit</code>가 붙은 항목</strong>을 고르십시오(예: <code>XAVC S 4K 24p 100M 4:2:2 10bit</code>). 같은 해상도에도 <code>4:2:0 8bit</code> 항목이 따로 있습니다. 8bit 밴딩은 이제 카메라 한계가 아니라 <strong>메뉴 실수</strong>입니다.
+    </div>
+    <details class="analogy">
+      <summary><span class="tag">S-Log3</span>노출은 +1.3~1.7, 제브라 70%, 그리고 LUT</summary>
+      <div class="body">
+        <p><strong>노출</strong> — 기본 노출보다 <strong>+1.3~+1.7스톱</strong> 밝게. <strong>제브라 70%</strong>를 이마에 두고, 줄무늬가 닿기 시작하면 그 이상 올리지 않습니다. a7R V의 S-Log3 기본 ISO는 <strong>800</strong>, 노이즈가 정리되는 두 번째 지점은 <strong>2500</strong>. a7 V는 Flexible ISO라 800 언저리에서 제브라로 맞춥니다.</p>
+        <p><strong>프리미어</strong> — <code>루메트리 → 기본 교정 → 입력 LUT</code>에 <strong>Sony S-Log3 / S-Gamut3.Cine → Rec.709</strong>를 걸고 그 위에서 색을 다듬습니다(5강).</p>
+        <p><strong>a7 V의 이점</strong> — <code>.cube</code> LUT를 넣어 <code>Select LUT → Display LUT</code>로 모니터에 Rec.709를 띄울 수 있습니다. 기록은 S-Log3 그대로입니다. a7R V는 감마 디스플레이 어시스트로 근사해서 봅니다.</p>
+        <p><strong>섞지 마십시오</strong> — 한 인터뷰에서 a7 V는 S-Cinetone, a7R V는 S-Log3로 찍으면 색 맞추는 데 편집 시간이 통째로 사라집니다.</p>
+      </div>
+    </details>
     <div class="note">
       <b>노출 확인 도구 — 사진과 동일</b>
       <strong>히스토그램</strong>(오른쪽 벽에 닿으면 하이라이트 사망) · <strong>제브라 95%</strong>(얼굴에 줄무늬가 뜨지 않게) · <strong>파형</strong>(가장 정확). 영상은 사진보다 하이라이트 복구가 훨씬 어렵습니다. <strong>촬영에서 맞추고, 보정은 최소로.</strong>
@@ -485,6 +544,14 @@ pre b{color:var(--accent);font-weight:400}
       <li><span class="st">또는 Kelvin을 직접 지정</span><p>텅스텐 실내등 3200K · 주광 5600K · 흐린 날 6500K.</p></li>
       <li><span class="st">그 인터뷰가 끝날 때까지 절대 바꾸지 않는다</span><p>두 분을 번갈아 찍어도 조명이 같으면 같은 값을 유지합니다. 그래야 나중에 컷을 섞어도 피부톤이 붙습니다.</p></li>
     </ol>
+    <div class="good">
+      <b>두 바디를 함께 쓸 때 — 18% 그레이 카드 한 컷</b>
+      같은 조명 아래에서 <strong>18% 그레이 카드</strong>를 두 대에 차례로 비춰 <strong>같은 Kelvin</strong>을 직접 입력합니다. 한쪽만 커스텀 WB로 잡으면 100~200K씩 어긋나고, 그 차이가 컷에서 얼굴색으로 드러납니다. 카드 컷은 지우지 말고 타임라인 맨 앞에 남겨 두십시오 — 5강 <code>비교 보기</code>의 기준 프레임이 됩니다. <strong>색 맞추기 시간이 10분의 1로 줄어듭니다.</strong>
+    </div>
+    <div class="note">
+      <b>a7 V 주의</b>
+      Log Shooting을 켠 상태에서는 커스텀 화이트밸런스가 오류를 낼 수 있습니다. 로그 촬영 중이면 Kelvin 직접 입력을 쓰고, 커스텀 WB를 꼭 잡아야 하면 Log Shooting을 잠시 끄고 잡은 뒤 다시 켜십시오.
+    </div>
     <details class="analogy">
       <summary><span class="tag">사진 vs 영상</span>사진 200장의 WB를 한 번에 맞추는 일</summary>
       <div class="body">
@@ -492,7 +559,30 @@ pre b{color:var(--accent);font-weight:400}
       </div>
     </details>
 
-    <h2><span class="num">1.5</span>인터뷰 구도 — 사진 실력이 그대로 쓰이는 곳</h2>
+    <h2><span class="num">1.5</span>화각 설계 — 24-70과 70-200을 어떻게 나눌까</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>용도</th><th>렌즈 · 화각</th><th>조리개</th><th>이유</th></tr></thead>
+        <tbody>
+          <tr><td><strong>인터뷰 바스트 (A캠)</strong></td><td>24-70 · <strong>50~70mm</strong></td><td>f/2.8~4</td><td>얼굴 압축, 배경 정리. 24mm는 코가 커진다</td></tr>
+          <tr><td><strong>30도 측면 클로즈업 (B캠)</strong></td><td>70-200 · <strong>135~200mm</strong></td><td>f/2.8</td><td>멀리서 당겨 인물이 카메라를 덜 의식한다</td></tr>
+          <tr><td>투샷(두 분)</td><td>24-70 · 35~50mm</td><td>f/4</td><td>두 사람 눈에 초점이 함께 걸린다</td></tr>
+          <tr><td>와이드 B-roll</td><td>24-70 · 24~35mm</td><td>f/4~5.6</td><td>공간과 관계</td></tr>
+          <tr><td>타이트 인서트</td><td>70-200 · 100~200mm</td><td>f/2.8~4</td><td>몸을 대지 않고 디테일을 담고, 내 그림자가 안 들어간다</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>두 대의 화면 크기를 미리 나눠 두십시오.</strong> “A캠 50mm 바스트, B캠 200mm 클로즈업”처럼 정해 두면, 편집에서 번갈아 보여줄 때 화면 크기가 자연스럽게 층을 이룹니다. 같은 화각으로 두 대를 두면 30도를 벌려도 전환이 밋밋합니다.</p>
+    <details class="analogy">
+      <summary><span class="tag">장비</span>브리딩 보정 · 손떨방 · ND</summary>
+      <div class="body">
+        <p><strong>브리딩 보정</strong> — AF가 초점을 잡을 때 화각이 출렁이는 현상. 두 바디 모두 <code>메뉴 → 촬영 → 렌즈 보정 → 브리딩 보정</code>으로 켜고, <strong>24-70 · 70-200 GM II 둘 다 지원 렌즈</strong>입니다. 화각이 아주 조금 좁아집니다.</p>
+        <p><strong>손떨방</strong> — 삼각대에서는 <strong>끕니다</strong>(켜 두면 미세 보정이 오히려 흔들림을 만듭니다). 핸드헬드 B-roll은 <strong>Active</strong>, a7 V는 <strong>Dynamic active</strong>까지. a7R V는 8K·120p에서 Active를 쓸 수 없고, a7 V는 4K 120p까지 됩니다.</p>
+        <p><strong>ND</strong> — 24-70은 82mm, 70-200은 77mm. <strong>82mm + 77→82 스텝업 링</strong> 하나로 두 렌즈를 다 덮습니다.</p>
+      </div>
+    </details>
+
+    <h2><span class="num">1.6</span>인터뷰 구도 — 사진 실력이 그대로 쓰이는 곳</h2>
     <figure>
       <svg class="fig" viewBox="0 0 640 330" role="img" aria-label="인터뷰 프레이밍 도해">
         <rect x="60" y="30" width="520" height="270" rx="4" fill="none" stroke="#3a3a45" stroke-width="1.5"/>
@@ -528,6 +618,24 @@ pre b{color:var(--accent);font-weight:400}
     <h3>30도 법칙 — 컷이 튀지 않게 하는 최소 조건</h3>
     <p>같은 인물을 이어 붙일 때 <strong>화각이나 앵글이 30도 이상 달라야</strong> 자연스럽습니다. 같은 자리에서 조금만 당겨 찍은 두 컷을 붙이면 인물이 갑자기 튀어 오르는 <strong>점프컷</strong>이 됩니다. 어쩔 수 없이 같은 앵글이면 4강에서 B-roll로 덮습니다.</p>
 
+    <h3>두 바디로 30도를 한 번에 벌리는 법 (a7 V + a7R V)</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th></th><th>A캠 (a7 V + 24-70)</th><th>B캠 (a7R V + 70-200)</th></tr></thead>
+        <tbody>
+          <tr><td>위치</td><td>인물 정면, 눈높이</td><td>축의 <strong>같은 쪽</strong>에서 30~45도 측면</td></tr>
+          <tr><td>화각</td><td>50~70mm 바스트</td><td>135~200mm 클로즈업</td></tr>
+          <tr><td>역할</td><td>주 화면, 감정이 담기는 컷</td><td>점프컷 대체, 표정·손 디테일</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>두 대 모두 <strong>축(180도 선)의 같은 쪽</strong>에 있어야 합니다. 반대편으로 넘어가면 두 사람의 좌우가 뒤집혀 보입니다.</li>
+      <li><strong>화각을 다르게</strong> 잡으십시오. 같은 50mm로 두 대를 두면 30도를 채워도 전환이 어색합니다.</li>
+      <li>두 사람 인터뷰라면 <strong>A캠 정면 투샷 + B캠 인물별 클로즈업</strong> — 교차 편집이 촬영만으로 완성됩니다.</li>
+      <li>편집에서 같은 사람의 두 앵글을 번갈아 쓰는 것만으로 <strong>점프컷이 사라집니다</strong>(4강).</li>
+    </ul>
+
     <h3>180도 축 법칙 — 두 분을 함께 찍을 때</h3>
     <p>셔터의 180도와 다른 개념입니다. 두 사람 사이에 가상의 선(축)을 긋고, <strong>카메라가 그 선의 한쪽에만</strong> 머무는 규칙입니다.</p>
     <pre>어머님 ●──────────● 아버님
@@ -551,7 +659,7 @@ pre b{color:var(--accent);font-weight:400}
       <li>텅스텐과 창문 주광이 섞이면 얼굴 한쪽만 노래집니다. 한쪽 광원을 끄거나 커튼으로 부드럽게 만드십시오.</li>
     </ul>
 
-    <h2><span class="num">1.6</span>B-roll — 사진가가 압도적으로 유리한 부분</h2>
+    <h2><span class="num">1.7</span>B-roll — 사진가가 압도적으로 유리한 부분</h2>
     <p>B-roll은 인터뷰 화면 사이에 끼워 넣는 보조 화면입니다. 사진을 잘 찍는 사람은 B-roll도 잘 찍습니다. <strong>멈추지 않는 습관</strong> 하나만 고치면 됩니다.</p>
     <ol class="steps">
       <li><span class="st">5초 이상, 가능하면 10초</span><p>편집에서는 앞뒤를 잘라내고 중간만 씁니다. 3초짜리 클립은 쓸 수 있는 부분이 1초도 안 됩니다. “하나 찍고 10초 세고 멈춘다”를 몸에 익히십시오.</p></li>
@@ -566,8 +674,36 @@ pre b{color:var(--accent);font-weight:400}
       </div>
     </details>
 
-    <h2><span class="num">1.7</span>Zoom F2 실전 운용</h2>
+    <h2><span class="num">1.8</span>DJI 장비 — 드론 B-roll과 오즈모 액션 메이킹</h2>
+    <h3>드론 — 카메라 컷과 붙는 드론 컷</h3>
+    <p>드론 컷이 어색한 이유는 대개 화질이 아니라 <strong>프레임레이트·셔터·색</strong>이 다르기 때문입니다. 세 가지만 맞추면 붙습니다.</p>
+    <ol class="steps">
+      <li><span class="st">프레임레이트 — 카메라와 같은 24p</span><p>30p 드론 컷을 24p 타임라인에 넣으면 프레임이 겹쳐 미세하게 끊깁니다. 슬로모션은 60p로 따로.</p></li>
+      <li><span class="st">셔터와 ND — 24p면 1/50</span><p>맑은 날 셔터를 유지하려면 ND가 필수입니다. 기체용 <strong>ND8/16/32/64</strong> 세트를 쓰십시오. ND 없이 1/1000으로 찍으면 프로펠러와 지면 이동이 스톱모션처럼 끊깁니다.</p></li>
+      <li><span class="st">화이트밸런스 — 자동 WB 끔</span><p>드론은 이동하며 하늘·땅·그늘이 계속 바뀌므로 자동 WB면 컷마다 색이 튑니다. 지상에서 카메라로 잡은 값과 같은 Kelvin을 입력합니다.</p></li>
+    </ol>
+    <div class="warn">
+      <b>색은 일반(Normal)로</b>
+      D-Log M을 지원해도 파일럿에서는 <strong>일반 색조</strong>가 매칭에 유리합니다. D-Log M은 기체마다 감마·색이 다르고 S-Cinetone과 출발점이 달라, 루메트리에서 두 개의 서로 다른 변환을 다뤄야 합니다. <strong>드론만 D-Log M, 카메라는 S-Cinetone으로 섞지 마십시오.</strong>
+    </div>
+    <ul>
+      <li><strong>한 컷은 10초 이상, 움직임은 한 방향으로</strong> — 상승·전진·횡이동 중 하나만.</li>
+      <li>오프닝은 뒤로 빠지며 공간을 드러내는 컷, 전환은 같은 방향으로 이동하는 컷.</li>
+      <li>편집에서는 <strong>3~5초만</strong>. 길면 관광영상처럼 보입니다.</li>
+      <li>프로펠러 소리가 인터뷰를 덮습니다. <strong>인터뷰와 다른 시간에</strong> 찍고, 현장음은 -25dB 이하로만.</li>
+      <li>비행 전 확인: 배터리·홈포인트·ND·WB 고정·프레임레이트·바람. <strong>비행 금지 구역·인물 상공 촬영 규정</strong>을 확인하십시오.</li>
+    </ul>
+    <h3>DJI Osmo Action 6 — 메이킹·비하인드</h3>
+    <p>촬영자 본인의 작업 모습은 인물 기록영상에서 값진 장면입니다. <strong>삼각대에 무인 거치</strong>해 두고, 카메라를 세우고 조명을 잡고 카드를 가는 모습을 담습니다. 1인 작업에서는 이 각도가 없으면 메이킹 컷을 만들 수 없습니다.</p>
+    <ul>
+      <li><strong>4K 24p · 일반 색</strong>으로 카메라와 프레임레이트를 맞춥니다. 액션캠은 고해상도 장시간 촬영에서 발열로 멈출 수 있으니 <strong>3~5분씩 끊어</strong> 찍으십시오.</li>
+      <li>RockSteady 손떨림 보정이 강해 걸으며 찍는 현장 스케치에 유리합니다(슬로모션 모드에서는 꺼집니다).</li>
+      <li>오디오는 현장 잡음만 <strong>-25dB 이하</strong>로 깔아 공간감을 주는 데 씁니다. 인터뷰 목소리와 섞지 마십시오.</li>
+    </ul>
+
+    <h2><span class="num">1.9</span>Zoom F2 실전 운용</h2>
     <p>Zoom F2는 <strong>32bit float</strong>로 녹음하는 라발리에 일체형 녹음기입니다. 이 한 가지 특성이 촬영 방식을 바꿔 놓습니다.</p>
+    <p><strong>F2와 F2-BT의 차이는 블루투스 하나.</strong> F2-BT는 F2 Control 앱으로 시작·정지·배터리·로우컷·출력 볼륨을 무선으로 다룹니다. 타임코드는 <strong>UltraSync BLUE(별매)와 페어링할 때만</strong> 기록되므로, 그것이 없으면 이 프로젝트는 <strong>박수 슬레이트 + 파형 싱크</strong>로 갑니다.</p>
 
     <h3>32bit float가 클리핑을 막는 원리</h3>
     <p>일반 녹음(16/24bit)은 소리가 정해진 최대치(0dBFS)를 넘으면 그 부분이 잘려 나갑니다. 찢어진 소리는 복구가 안 됩니다. 그래서 녹음 전에 레벨을 맞춰야 하고, 인터뷰 도중 목소리가 커지면 레벨을 내려야 합니다. 그런데 인터뷰 중에 녹음기를 만질 수는 없습니다.</p>
@@ -581,6 +717,15 @@ pre b{color:var(--accent);font-weight:400}
       <b>만능은 아니다</b>
       32bit float는 <strong>변환기 단계의 클리핑</strong>을 막는 기술입니다. 마이크 캡슐에 너무 큰 소리가 물리적으로 들어가면(확성기 앞, 밴드 연주) 캡슐 자체가 찌그러집니다. 그리고 너무 작게 녹음하면 주변 잡음까지 같이 커집니다. <strong>마이크 위치가 여전히 품질의 90%입니다.</strong>
     </div>
+
+    <h3>촬영 전 F2 설정 — 48kHz로 맞추면 리샘플링이 사라진다</h3>
+    <ul>
+      <li>F2는 <strong>44.1kHz / 48kHz</strong>를 고를 수 있습니다. 프리미어 프로젝트가 48kHz이므로 <code>F2 Editor</code>(USB-C)에서 <strong>48kHz · 32bit float</strong>로 맞춰 두십시오.</li>
+      <li>같은 화면에서 <strong>80Hz 로우컷</strong>을 켜면 에어컨·냉장고 저음이 줄어듭니다. 목소리가 얇아지면 끄십시오.</li>
+      <li><strong>Rec Hold</strong>로 녹음 중 버튼 사고를 막습니다.</li>
+      <li>배터리 AAA 2개로 약 15시간(F2-BT 14시간). <strong>인터뷰 두 편이면 예비 배터리</strong>를 챙기십시오.</li>
+      <li>F2는 1채널 모노입니다. 두 분을 함께 찍으면 <strong>한 사람에 한 대씩</strong>이 원칙이고, 여의지 않으면 두 사람 사이 명치 높이에 한 대를 둡니다.</li>
+    </ul>
 
     <h3>라발리에 위치</h3>
     <pre>        턱
@@ -597,6 +742,19 @@ pre b{color:var(--accent);font-weight:400}
       <li><strong>촬영 전 30초 테스트 녹음</strong>을 하고 헤드폰으로 반드시 들어보십시오. HOLD 스위치도 확인합니다.</li>
     </ul>
 
+    <h3>DJI Mic 2 / Mic Mini — 두 번째 오디오 층</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th></th><th>DJI Mic 2</th><th>DJI Mic Mini</th></tr></thead>
+        <tbody>
+          <tr><td>트랜스미터 내장 녹음</td><td><strong>있음</strong> (8GB · 48kHz 24bit / 32bit float)</td><td>없음</td></tr>
+          <tr><td>무게 · 배터리</td><td>28g · 약 6시간</td><td>10g · 약 11.5시간</td></tr>
+          <tr><td>이 프로젝트에서</td><td><strong>인터뷰 백업</strong>, 2인 인터뷰 두 번째 채널</td><td>질문자 목소리, 짧은 현장 스케치</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Mic 2의 내장 녹음은 보험입니다.</strong> F2가 멈추거나 케이블이 빠졌어도 트랜스미터에 소리가 남습니다. 인터뷰에서는 <code>32-Bit Float Recording</code>을 켜 두십시오. Mic Mini는 내장 녹음이 없어 <strong>유일한 사본이 수신기 쪽</strong>입니다 — 중요한 인터뷰의 주력으로는 Mic 2나 F2를 쓰십시오.</p>
+
     <h3>박수 한 번(슬레이트)이 필요한 이유</h3>
     <p>촬영을 시작할 때 <strong>카메라 앞에서 손뼉을 한 번</strong> 치십시오. 세 가지 일을 합니다.</p>
     <ol>
@@ -606,32 +764,39 @@ pre b{color:var(--accent);font-weight:400}
     </ol>
     <p>중요한 것은 <strong>카메라 마이크와 F2 양쪽에 동시에</strong> 찍혀야 한다는 점입니다. 카메라 내장 마이크를 끄면 기준점이 사라지니, <strong>카메라 오디오는 그대로 녹음</strong>해 두고 편집에서 끄십시오.</p>
 
-    <h2><span class="num">1.8</span>1강 정리 — 촬영 설정 카드</h2>
+    <h2><span class="num">1.10</span>1강 정리 — 촬영 설정 카드</h2>
     <div class="tw">
       <table>
         <thead><tr><th>항목</th><th>값</th><th>이유</th></tr></thead>
         <tbody>
-          <tr><td>프레임레이트</td><td><strong>24p</strong></td><td>인터뷰 다큐의 기본 결</td></tr>
+          <tr><td>바디</td><td>A캠 <strong>a7 V + 24-70</strong> / B캠 <strong>a7R V + 70-200</strong></td><td>정면과 30도 측면을 동시에</td></tr>
+          <tr><td>화질·기록</td><td>4K 24p <strong>4:2:2 10bit</strong></td><td>기록 설정에 <code>4:2:2 10bit</code> 확인</td></tr>
+          <tr><td>프레임레이트</td><td><strong>24p</strong> (두 바디 동일)</td><td>인터뷰 다큐의 기본 결</td></tr>
           <tr><td>셔터</td><td><strong>1/50</strong> (실내 형광등 1/60)</td><td>180도 법칙, 자연스러운 모션</td></tr>
-          <tr><td>조리개</td><td>f/2.8~4</td><td>심도로 인물 분리</td></tr>
-          <tr><td>ISO</td><td>최저 고정, 필요시 400~800</td><td>노이즈 억제</td></tr>
-          <tr><td>ND</td><td>야외 3~6스톱</td><td>1/50 유지</td></tr>
-          <tr><td>프로파일</td><td>Standard / Neutral</td><td>안정적 색, 후보정 부담 최소</td></tr>
-          <tr><td>화이트밸런스</td><td>수동 고정</td><td>컷 간 색 튐 방지</td></tr>
-          <tr><td>오디오</td><td>F2 32bit float · 쇄골 아래 · 박수 1회</td><td>후보정 여유, 정확한 싱크</td></tr>
+          <tr><td>조리개</td><td>f/2.8~4</td><td>인물 분리, 눈과 귀에 초점</td></tr>
+          <tr><td>ISO</td><td>S-Cinetone 최저 / S-Log3 800 (a7R V 두 번째 2500)</td><td>노이즈 억제</td></tr>
+          <tr><td>ND</td><td>야외 3~6스톱 (82mm + 77→82링)</td><td>1/50 유지</td></tr>
+          <tr><td>프로파일</td><td><strong>S-Cinetone(PP11)</strong> 또는 S-Log3(PP8) — <strong>두 바디 동일</strong></td><td>안정적 색 / 후보정 여유</td></tr>
+          <tr><td>화이트밸런스</td><td>수동 고정, 두 바디 같은 Kelvin, 18% 그레이 카드</td><td>컷 간 색 튐 방지</td></tr>
+          <tr><td>렌즈</td><td>A캠 50~70mm · B캠 135~200mm</td><td>화면 크기 층 만들기</td></tr>
+          <tr><td>오디오</td><td>F2 48kHz·32bit float · 쇄골 아래 · 박수 1회 + DJI Mic 백업</td><td>후보정 여유, 정확한 싱크</td></tr>
+          <tr><td>드론</td><td>24p · 1/50 · ND · WB 고정 · 일반 색</td><td>카메라 컷과 붙는 드론 컷</td></tr>
+          <tr><td>메이킹</td><td>Osmo Action 6 무인 거치</td><td>작업 과정 기록</td></tr>
           <tr><td>B-roll</td><td>10초 이상 · 와이드/미디엄/타이트</td><td>편집 재료 확보</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="practice">
-      <h3>1강 실습 — 3분 인터뷰 1회</h3>
+      <h3>1강 실습 — 3분 인터뷰 1회 (두 바디)</h3>
       <p>집에서 실제로 한 번 돌려 보십시오. 결과물이 아니라 <strong>손에 붙는 것</strong>이 목적입니다.</p>
-      <label class="ck"><input type="checkbox" data-ck="p1-1"><span class="box"></span><span class="tx">카메라 메뉴에서 24p · 1/50 · 수동 WB · Standard를 고정했다</span></label>
-      <label class="ck"><input type="checkbox" data-ck="p1-2"><span class="box"></span><span class="tx">거실에서 가족을 앉히고 3분 인터뷰를 찍었다 (시작에 박수 1회)</span></label>
-      <label class="ck"><input type="checkbox" data-ck="p1-3"><span class="box"></span><span class="tx">F2를 쇄골 아래에 달고 같은 인터뷰를 녹음했고, 30초 테스트 청취를 했다</span></label>
-      <label class="ck"><input type="checkbox" data-ck="p1-4"><span class="box"></span><span class="tx">같은 자리에서 B-roll을 10초씩 5개 찍었다 (와이드 1 · 미디엄 2 · 타이트 2)</span></label>
-      <label class="ck"><input type="checkbox" data-ck="p1-5"><span class="box"></span><span class="tx">파일을 PC로 옮겨 카메라 소리와 F2 소리를 각각 들어 비교했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p1-1"><span class="box"></span><span class="tx">두 바디에 24p · 1/50 · S-Cinetone · 수동 WB를 넣고, 기록 설정이 4:2:2 10bit인지 각각 확인했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p1-2"><span class="box"></span><span class="tx">18% 그레이 카드로 두 바디의 커스텀 WB·노출을 한 컷씩 잡았다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p1-3"><span class="box"></span><span class="tx">A캠 정면 · B캠 30도 측면으로 3분 인터뷰를 찍었다 (세 대 앞에서 박수 1회)</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p1-4"><span class="box"></span><span class="tx">F2를 쇄골 아래에 달고 48kHz로 녹음했고, 30초 테스트 청취를 했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p1-5"><span class="box"></span><span class="tx">DJI Mic을 백업으로 함께 돌렸다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p1-6"><span class="box"></span><span class="tx">B-roll을 10초씩 5개 찍고, Osmo Action 6을 삼각대에 세워 작업 모습을 남겼다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p1-7"><span class="box"></span><span class="tx">MacBook으로 옮겨 두 바디 컷의 색이 붙는지, F2 소리와 박수가 맞는지 확인했다</span></label>
     </div>
 
     <details class="quiz">
@@ -683,7 +848,7 @@ pre b{color:var(--accent);font-weight:400}
 │   ├── 1차_어머님_F2.WAV
 │   ├── 1차_아버님_F2.WAV
 │   └── 2차_두분_F2.WAV
-├── <b>03_B-roll/</b>
+├── <b>03_B-roll/</b>          (카메라·드론·오즈모 구분)
 ├── <b>04_사진자료/</b>      (옛 앨범 스캔, 인화 사진)
 ├── <b>05_BGM/</b>
 ├── <b>06_프로젝트/</b>      (.prproj, Auto-Save)
@@ -727,7 +892,7 @@ pre b{color:var(--accent);font-weight:400}
       </table>
     </div>
     <p><strong>4K로 찍었으면 4K 시퀀스로 시작하십시오.</strong> FHD로 납품하더라도 크롭·재구도·흔들림 보정의 여유가 남습니다. 컴퓨터가 버벅이면 <code>클립 우클릭 → 프록시 → 프록시 만들기</code>.</p>
-    <p><strong>오디오 48kHz인 이유</strong> — 영상 납품의 표준입니다. Zoom F2는 44.1kHz로 녹음되므로 프리미어가 자동 리샘플링합니다. 이 정도 변환은 귀로 구분되지 않으니 신경 쓰지 않아도 됩니다.</p>
+    <p><strong>오디오 48kHz인 이유</strong> — 영상 납품의 표준입니다. <strong>Zoom F2를 48kHz로 맞춰 두면</strong> 변환 없이 그대로 들어갑니다(1.9). 44.1kHz로 찍힌 기존 파일은 프리미어가 자동 리샘플링합니다.</p>
 
     <h2><span class="num">2.5</span>작업 공간과 저장 습관</h2>
     <p><code>창 → 작업 공간 → 편집</code>을 선택하면 프로젝트·소스 모니터·프로그램 모니터·타임라인·효과·오디오 미터가 한 번에 잡힙니다. 5강에서 쓸 <strong>기본 사운드</strong>와 <strong>루메트리 색상</strong> 패널도 <code>창</code> 메뉴에서 꺼내 두십시오. 그 상태로 <code>창 → 작업 공간 → 작업 공간 저장</code>.</p>
@@ -862,23 +1027,42 @@ pre b{color:var(--accent);font-weight:400}
       </ol>
     </div>
 
-    <h2><span class="num">3.2</span>방법 B — 2차 파일럿(두 분 함께)과 다중 클립</h2>
-    <p>카메라가 한 대이고 오디오가 하나라면 <strong>방법 A로 충분합니다.</strong> 두 분이 나란히 앉아 있어도 클립은 하나이고, 화면 안에서 두 사람이 함께 보일 뿐입니다. 방법 B는 다음 두 경우에만 필요합니다.</p>
+    <h2><span class="num">3.2</span>방법 B — 두 바디의 3트랙 싱크</h2>
+    <p>카메라가 한 대이고 오디오가 하나라면 <strong>방법 A로 충분합니다.</strong> 1차·2차 파일럿처럼 한 대로 찍은 클립은 화면 하나, 소리 하나입니다.</p>
+    <p><strong>a7 V와 a7R V를 함께 돌렸다면</strong> 화면이 두 개, 소리가 세 개(카메라A · 카메라B · F2) 생깁니다. 목표는 똑같습니다 — <strong>F2를 기준으로 두 화면을 같은 위치에 세우고, 카메라 소리는 둘 다 끄는 것.</strong></p>
+    <pre>V1  ████████████████████  A캠 a7 V 정면 (A1은 사용 안 함)
+V2  ████████████████████  B캠 a7R V 측면 (A2는 사용 안 함)
+A3  ████████████████████  Zoom F2 — 이게 목소리</pre>
 
-    <h3>경우 1 — 카메라가 두 대 이상일 때: 멀티캠</h3>
-    <ol>
-      <li>프로젝트 패널에서 <strong>모든 앵글 클립 + F2 오디오</strong>를 함께 선택</li>
-      <li>우클릭 → <strong>멀티 카메라 소스 시퀀스 만들기</strong></li>
-      <li>동기화 기준: <strong>오디오 파형</strong>, 오디오: 각 클립의 오디오 사용</li>
-      <li>생성된 멀티캠 클립을 시퀀스에 놓고 프로그램 모니터를 <strong>멀티 카메라 보기</strong>로</li>
-      <li>재생하면서 숫자 키(1, 2)를 누르면 그 앵글로 컷이 찍힙니다</li>
+    <h3>3트랙 수동 싱크 (권장)</h3>
+    <ol class="steps">
+      <li><span class="st">세 클립을 놓는다</span><p>V1에 a7 V, V2에 a7R V, A3에 F2 WAV. 각 카메라 소리가 A1·A2에 함께 들어옵니다.</p></li>
+      <li><span class="st">V1 + A3 동기화</span><p>함께 선택 → 우클릭 → <code>동기화</code> → 기준 <strong>오디오 파형</strong>.</p></li>
+      <li><span class="st">V2 + A3 동기화</span><p>같은 방식으로 한 번 더. 이제 두 화면이 박수 스파이크의 같은 지점에 섭니다.</p></li>
+      <li><span class="st">A1·A2 사용 안 함</span><p>두 카메라 소리를 모두 끕니다(<kbd>Shift</kbd>+<kbd>E</kbd>). 지우지는 마십시오.</p></li>
+      <li><span class="st">V1 + V2 + A3 링크</span><p><kbd>Ctrl</kbd>+<kbd>L</kbd>. 두 화면을 번갈아 쓰려면 링크를 잠시 풀고 V2만 위로 올립니다(4강).</p></li>
     </ol>
-    <p>카메라가 한 대라면 이 기능은 이득이 없고 오히려 복잡합니다. <strong>지금은 쓰지 마십시오.</strong></p>
+    <div class="note">
+      <b>박수는 세 대 앞에서</b>
+      두 카메라와 F2에 모두 박수가 찍혀야 합니다. 한쪽 자동 싱크가 실패해도 남은 파형으로 눈으로 맞출 수 있습니다.
+    </div>
 
-    <h3>경우 2 — 인터뷰를 통째로 다루고 싶을 때: 중첩(Nest)</h3>
+    <h3>멀티캠으로 한 번에 (컷이 많을 때)</h3>
+    <ol>
+      <li>프로젝트에서 <strong>a7 V + a7R V + F2</strong>를 함께 선택</li>
+      <li>우클릭 → <strong>멀티 카메라 소스 시퀀스 만들기</strong> → 동기화 기준 <strong>오디오 파형</strong></li>
+      <li>멀티캠 클립을 시퀀스에 놓고 프로그램 모니터를 <strong>멀티 카메라 보기</strong>로</li>
+      <li>재생하며 <strong>숫자 키(1, 2)</strong>로 앵글을 전환. 나중에 컷을 바꿀 수 있습니다</li>
+    </ol>
+    <div class="good">
+      <b>1캠 vs 2캠</b>
+      1차·2차 파일럿(한 대)은 <strong>방법 A</strong>(V1+A2, 다섯 줄). 앞으로 두 바디로 찍는 인터뷰는 <strong>2캠</strong>(정면 + 30도 측면) — 3트랙 수동 싱크 또는 멀티캠.
+    </div>
+
+    <h3>인터뷰를 통째로 다루고 싶을 때: 중첩(Nest)</h3>
     <p>싱크를 맞춘 인터뷰(영상 + F2)를 <strong>하나의 클립처럼</strong> 묶습니다. 컷 편집 중에 영상과 소리가 따로 움직여 어긋나는 사고를 원천 차단합니다.</p>
     <ol>
-      <li>V1 + A2 선택 (A1은 사용 안 함)</li>
+      <li>V1 + V2 + A3 선택 (A1·A2는 사용 안 함)</li>
       <li>우클릭 → <strong>중첩(Nest…)</strong> → 이름 <code>NEST_1차_어머님_마스터</code></li>
       <li>보라색 클립 하나가 생깁니다. <strong>더블클릭하면 안으로 들어가</strong> 원본 영상과 F2가 나란히 있는 시퀀스가 열립니다.</li>
       <li>바깥에서는 통째로 자르고 옮기고, 안에서는 세밀한 컷을 합니다.</li>
@@ -909,6 +1093,8 @@ pre b{color:var(--accent);font-weight:400}
           <tr><td>F2 파일이 안 보임</td><td>구버전이 32bit float 미지원</td><td>Zoom F2 Editor로 24bit WAV 변환</td></tr>
           <tr><td>파형이 거의 안 보임</td><td>32bit float의 정상 현상</td><td><kbd>G</kbd>로 게인 +6~12dB, 피크 정규화</td></tr>
           <tr><td>컷했더니 소리만 남음</td><td>링크가 안 됨</td><td>V1 + A2 선택 후 <kbd>Ctrl</kbd>+<kbd>L</kbd></td></tr>
+          <tr><td>두 카메라 컷의 색이 다름</td><td>촬영에서 프로파일·WB 불일치</td><td>5강 <code>비교 보기</code>로 A캠 기준에 맞춤 (S-Log3는 LUT 먼저)</td></tr>
+          <tr><td>2캠인데 소리가 겹치고 얇음</td><td>카메라 소리 트랙을 다 끄지 않음</td><td>A1·A2 모두 사용 안 함, F2만 남김</td></tr>
         </tbody>
       </table>
     </div>
@@ -926,6 +1112,7 @@ pre b{color:var(--accent);font-weight:400}
       </table>
     </div>
     <p><strong>구성 전략</strong> — 2차 두 분 인터뷰를 뼈대로 삼고, 1차 개별 인터뷰에서 좋은 대답을 인서트로 끼웁니다. 두 분이 함께 있을 때의 대화와 혼자일 때의 말투가 다르기 때문에 교차하면 깊이가 생깁니다.</p>
+    <p><strong>두 바디로 다시 찍는 인터뷰</strong>는 <code>S4_2캠_어머님</code>처럼 시퀀스를 새로 만들고 V1에 A캠·V2에 B캠·A3에 F2를 놓습니다(3.2). 기존 1캠 시퀀스는 지우지 마십시오.</p>
 
     <div class="practice">
       <h3>3강 실습 — 싱크 3편</h3>
@@ -936,6 +1123,7 @@ pre b{color:var(--accent);font-weight:400}
       <label class="ck"><input type="checkbox" data-ck="p3-4"><span class="box"></span><span class="tx">Ctrl+L로 링크한 뒤 V1을 움직여 A2가 따라오는지 확인했다</span></label>
       <label class="ck"><input type="checkbox" data-ck="p3-5"><span class="box"></span><span class="tx">A2에 이름을 붙이고 게인을 조정했다</span></label>
       <label class="ck"><input type="checkbox" data-ck="p3-6"><span class="box"></span><span class="tx">1차 아버님, 2차 두 분도 같은 방식으로 싱크를 맞췄다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p3-7"><span class="box"></span><span class="tx">(선택) a7 V + a7R V 2캠 클립을 V1·V2·A3로 놓고 3트랙 수동 싱크를 연습했다</span></label>
     </div>
 
     <details class="quiz">
@@ -1031,7 +1219,7 @@ pre b{color:var(--accent);font-weight:400}
         <p>훅을 맨 앞으로. 시간 순서로 정리. 어머님 답변과 아버님 답변을 <strong>같은 질문 아래 번갈아</strong> 배치. 각 컷 앞뒤에 <strong>0.3~0.5초 여유</strong>를 남깁니다. 말이 끝나자마자 자르면 숨이 끊긴 것처럼 들립니다.</p>
       </li>
       <li><span class="st">점프컷 가리기</span>
-        <p>같은 앵글에서 이어 붙이면 인물이 툭 튑니다. ① <strong>B-roll 덮기</strong>(가장 쉬움) ② 한쪽 컷을 110%로 <strong>확대</strong> ③ <strong>디졸브 0.5초</strong>(남용 금지).</p>
+        <p>같은 앵글에서 이어 붙이면 인물이 툭 튑니다. ⓪ <strong>2캠 앵글 전환</strong>(A캠 정면 ↔ B캠 30도 — 가장 좋음) ① <strong>B-roll 덮기</strong> ② 한쪽 컷을 110%로 <strong>확대</strong> ③ <strong>디졸브 0.5초</strong>(남용 금지). 2캠 소재에서 B-roll은 V3입니다.</p>
       </li>
       <li><span class="st">B-roll 얹기 (V2)</span>
         <p>B-roll은 <strong>5~8초</strong>. 소리는 인터뷰를 유지하고, B-roll 현장음은 A2에 아주 작게(-20dB) 깔면 공간감이 생깁니다. <strong>감정적으로 중요한 순간에는 B-roll을 얹지 마십시오.</strong> 그분의 얼굴을 보여줘야 합니다.</p>
@@ -1144,7 +1332,7 @@ pre b{color:var(--accent);font-weight:400}
     </details>
     <div class="warn">
       <b>흔한 실수</b>
-      음악이 너무 큽니다. 인터뷰에서 BGM은 “들리는지 안 들리는지” 정도가 맞습니다(<strong>-25dB 이하</strong>). 노이즈 감소를 과하게 걸면 목소리가 금속성으로 변합니다. 클립마다 음량이 다르면 <strong>모든 대화 클립</strong>에 자동 매치를 겁니다.
+      음악이 너무 큽니다. 인터뷰에서 BGM은 “들리는지 안 들리는지” 정도가 맞습니다(<strong>-25dB 이하</strong>). 노이즈 감소를 과하게 걸면 목소리가 금속성으로 변합니다. 클립마다 음량이 다르면 <strong>모든 대화 클립</strong>에 자동 매치를 겁니다. <strong>2캠 소재에서 B캠 소리를 안 끄면</strong> 위상이 어긋나 소리가 얇아집니다 — 카메라 소리 두 개를 모두 사용 안 함으로.
     </div>
 
     <h2><span class="num">5.2</span>자막</h2>
@@ -1194,6 +1382,7 @@ pre b{color:var(--accent);font-weight:400}
       <li><span class="st">채도·생동감</span><p>영상은 사진보다 채도를 낮게. 피부가 붉어지면 -5.</p></li>
       <li><span class="st">크리에이티브·비네트</span><p>룩으로 톤을 통일. 비네트는 약하게 — 남용하면 10년 전 사진처럼 보입니다.</p></li>
     </ol>
+    <p><strong>S-Log3 소재라면 순서가 하나 앞에 붙습니다.</strong> <code>루메트리 → 기본 교정 → 입력 LUT</code>에 <strong>S-Log3/S-Gamut3.Cine → Rec.709</strong>를 먼저 걸고, 그 위에서 위 순서를 합니다. LUT를 건 뒤에 화밸·노출을 잡아야 결과가 흔들리지 않습니다.</p>
 
     <h3>컷 간 톤 맞추기 — 비교 보기</h3>
     <p>인터뷰는 촬영 시간이 길어 컷마다 색이 조금씩 다릅니다. 어머님 컷과 아버님 컷의 피부톤이 다르면 이어 붙일 때 티가 납니다.</p>
@@ -1204,10 +1393,20 @@ pre b{color:var(--accent);font-weight:400}
       <li>왼쪽에 기준 프레임, 오른쪽에 현재 컷을 놓습니다.</li>
       <li><strong>일치 적용</strong> → 자동으로 비슷해집니다. 강도를 낮추고 손으로 다듬습니다.</li>
     </ol>
+    <h3>두 바디 컷의 색을 맞추는 순서 (a7 V + a7R V)</h3>
+    <ol>
+      <li><strong>프로파일이 같은지 먼저 확인</strong> — 둘 다 S-Cinetone 또는 둘 다 S-Log3. 다르면 다시 찍는 것이 빠릅니다.</li>
+      <li><strong>촬영 앞머리의 18% 그레이 카드 컷</strong>을 기준 프레임으로 잡습니다.</li>
+      <li><strong>A캠(a7 V)에 루메트리를 맞춥니다.</strong> 주 화면이 A캠인 경우가 많습니다.</li>
+      <li><strong>B캠(a7R V) 컷을 선택하고 비교 보기</strong>로 나란히 놓고 <code>일치 적용</code>.</li>
+      <li><strong>온도·색조를 손으로 미세 조정</strong>합니다. 자동 일치는 피부톤을 조금 붉게 미는 경향이 있습니다.</li>
+      <li><strong>두 컷의 회색을 스포이드로 찍어</strong> 같은 값인지 확인. 피부톤이 같은 스킨톤 라인에 있으면 끝.</li>
+      <li><strong>S-Log3는 두 클립 모두 LUT를 먼저 건 뒤</strong> 맞춥니다.</li>
+    </ol>
     <p><strong>스코프</strong> — 파형은 밝기(0~100), 벡터스코프는 색(피부톤은 대각선 위쪽 <strong>스킨톤 라인</strong>), RGB 퍼레이드는 채널 균형.</p>
-    <div class="warn">
-      <b>8bit의 한계</b>
-      사진 RAW는 14bit라 그림자를 3스톱 끌어올려도 견딥니다. 8bit 영상은 1스톱만 올려도 계단현상이 생깁니다. <strong>촬영에서 노출을 맞추고, 보정은 최소한으로.</strong> 이것이 영상의 철칙입니다.
+    <div class="note">
+      <b>10bit 4:2:2에서 어디까지 밀어도 되는가</b>
+      8bit는 256단계라 1스톱만 올려도 계단이 생깁니다. <strong>a7 V·a7R V는 10bit(1,024단계)</strong>라 <strong>1~1.5스톱은 견딥니다</strong>(2스톱부터 노이즈·색 번짐). 사진 RAW(14bit)보다는 좁습니다. <strong>철칙은 같습니다 — 촬영에서 노출을 맞추고, 보정은 최소한으로.</strong> 단 <strong>8K만은 4:2:0</strong>이라 색을 크게 돌릴 때 4K보다 먼저 무너집니다.
     </div>
     <p><strong>전체 톤 통일</strong> — <code>파일 → 새로 만들기 → 조정 레이어</code>를 V3에 전체 길이로 놓고 루메트리를 걸면 아래 모든 클립에 적용됩니다. 클립별 보정은 유지되고 그 위에 전역 톤이 얹힙니다.</p>
 
@@ -1420,6 +1619,10 @@ pre b{color:var(--accent);font-weight:400}
     <details class="quiz"><summary><b>Q8</b>내보낸 영상이 너무 커요.</summary><div class="a">비트레이트를 낮추십시오(FHD 15Mbps). 카카오톡 전달은 300MB 제한이 있습니다.</div></details>
     <details class="quiz"><summary><b>Q9</b>다른 컴퓨터에서 미디어가 없다고 나와요.</summary><div class="a">원본 경로가 바뀌었습니다. 미디어 연결(Link Media)로 폴더를 다시 지정하십시오. 예방은 2강의 폴더 구조입니다.</div></details>
     <details class="quiz"><summary><b>Q10</b>편집하다 컴퓨터가 꺼졌어요.</summary><div class="a"><code>06_프로젝트/Auto-Save</code>의 자동 저장본을 엽니다. 자동 저장 주기를 10분으로 줄여 두십시오.</div></details>
+    <details class="quiz"><summary><b>Q11</b>우리 카메라도 8bit라서 Log를 쓰면 안 되나요?</summary><div class="a">아니요. a7 V·a7R V는 <strong>둘 다 10bit 4:2:2</strong>입니다. 8bit 경고는 해당 없습니다. 다만 <code>기록 설정</code>에 <code>4:2:0 8bit</code> 항목이 섞여 있으니 촬영 전에 <code>4:2:2 10bit</code>인지 확인하십시오.</div></details>
+    <details class="quiz"><summary><b>Q12</b>두 카메라 컷의 색이 다릅니다.</summary><div class="a">촬영에서 같은 프로파일·같은 프레임레이트·같은 Kelvin과 노출을 맞췄는지 확인하십시오. 끝났다면 5강 <code>비교 보기</code>로 A캠 기준에 B캠을 맞춥니다. S-Log3는 LUT를 먼저 건 뒤에.</div></details>
+    <details class="quiz"><summary><b>Q13</b>두 카메라로 찍었는데 소리가 겹칩니다.</summary><div class="a">카메라 소리 두 트랙(A1·A2)을 모두 사용 안 함으로 끄고 F2만 남기십시오. 3강 3.2의 3트랙 싱크.</div></details>
+    <details class="quiz"><summary><b>Q14</b>드론 컷만 색이 다르고 끊겨 보입니다.</summary><div class="a">카메라와 24p·1/50을 맞추고 ND로 셔터를 유지했는지 확인하십시오. 색은 드론을 일반(Normal)로 찍고 카메라와 같은 Kelvin으로 고정하는 것이 가장 빠릅니다.</div></details>
 
     <h2><span class="num">C</span>사진 용어 ↔ 영상 용어</h2>
     <div class="tw">
@@ -1431,7 +1634,7 @@ pre b{color:var(--accent);font-weight:400}
           <tr><td>셔터스피드</td><td>셔터 (1/50 고정)</td><td>다름: 180도 법칙</td></tr>
           <tr><td>조리개 · ISO</td><td>조리개 · ISO</td><td>같음</td></tr>
           <tr><td>ND 필터</td><td>ND 필터</td><td>영상에서 필수</td></tr>
-          <tr><td>RAW</td><td>Log / 10bit</td><td>유사: 후보정 여유. 영상은 8bit가 흔함</td></tr>
+          <tr><td>RAW(14bit)</td><td>Log / 10bit 4:2:2</td><td>유사: 후보정 여유. 내 카메라는 10bit(1,024단계)</td></tr>
           <tr><td>JPG</td><td>Standard 프로파일</td><td>유사: 카메라가 완성</td></tr>
           <tr><td>화이트밸런스</td><td>화이트밸런스</td><td>영상은 <strong>고정</strong></td></tr>
           <tr><td>라이트룸</td><td>루메트리</td><td>거의 1:1</td></tr>
