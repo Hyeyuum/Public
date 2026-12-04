@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>랑데뷰 찢기 시뮬레이터</title>
+<style>
+  :root {
+    --bg: #121214;
+    --panel: #1b1b1f;
+    --panel-2: #242429;
+    --border: #2e2e35;
+    --text: #f3f3f5;
+    --muted: #9a9aa6;
+    --accent: #e11d48;
+    --accent-soft: rgba(225, 29, 72, 0.16);
+    --white-btn: #f4f4f6;
+    --white-btn-text: #121214;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100%;
+    overscroll-behavior: none;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .brand-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.08s ease, background 0.15s ease;
+    text-decoration: none;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
+  .btn-primary {
+    background: var(--white-btn);
+    color: var(--white-btn-text);
+    border-color: var(--white-btn);
+  }
+
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Main layout */
+  .workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  @media (min-width: 840px) {
+    .workspace {
+      flex-direction: row;
+      align-items: stretch;
+      padding: 16px;
+      gap: 16px;
+    }
+    .stage-wrap {
+      flex: 1;
+      min-height: calc(100dvh - 96px);
+    }
+    .controls {
+      width: 340px;
+      flex-shrink: 0;
+    }
+  }
+
+  /* Canvas Stage */
+  .stage-wrap {
+    position: relative;
+    background: #0b0b0d;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    min-height: 48dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 12px;
+    touch-action: none;
+  }
+
+  .stage-wrap.bg-white { background: #f2f2f0; }
+  .stage-wrap.bg-dark { background: #141416; }
+  .stage-wrap.bg-checker {
+    background-color: #1c1c20;
+    background-image:
+      linear-gradient(45deg, #26262c 25%, transparent 25%),
+      linear-gradient(-45deg, #26262c 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #26262c 75%),
+      linear-gradient(-45deg, transparent 75%, #26262c 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  }
+
+  .canvas-viewport {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    will-change: transform;
+  }
+
+  canvas#mainCanvas {
+    max-width: 100%;
+    max-height: 58dvh;
+    width: auto;
+    height: auto;
+    touch-action: none;
+    cursor: crosshair;
+    display: block;
+    border-radius: 2px;
+  }
+
+  canvas#mainCanvas.pan-cursor {
+    cursor: grab;
+  }
+  canvas#mainCanvas.pan-cursor:active {
+    cursor: grabbing;
+  }
+
+  @media (min-width: 840px) {
+    canvas#mainCanvas {
+      max-height: calc(100dvh - 130px);
+    }
+  }
+
+  .zoom-bar {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(18, 18, 20, 0.84);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px;
+    padding: 4px 6px;
+  }
+
+  .zoom-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #f3f3f5;
+    font-family: 'JetBrains Mono', Pretendard, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .zoom-btn:active {
+    background: rgba(255,255,255,0.12);
+  }
+
+  .zoom-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .hint-pill {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    background: rgba(18, 18, 20, 0.82);
+    backdrop-filter: blur(8px);
+    color: #e4e4e7;
+    border: 1px solid rgba(255,255,255,0.12);
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--bg);
+    padding: 5px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 9px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .seg-btn.active {
+    background: var(--panel-2);
+    color: var(--text);
+  }
+
+  .seg-btn.active.stitch-active {
+    background: var(--accent-soft);
+    color: #fda4af;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+  }
+
+  .slider-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: #f4f4f6;
+    height: 22px;
+    cursor: pointer;
+  }
+
+  .bg-chips {
+    display: flex;
+    gap: 6px;
+  }
+
+  .chip {
+    flex: 1;
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .chip.active {
+    border-color: var(--white-btn);
+    color: var(--text);
+    background: #2c2c34;
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .file-input {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .status-msg {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    min-height: 16px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">랑데뷰 찢기 시뮬레이터</div>
+      <div class="brand-sub">비선형적 응축 · 구도·빨간 실 테스트</div>
+    </div>
+    <div class="top-actions">
+      <label class="btn btn-primary" for="photoInput">사진 열기</label>
+      <input id="photoInput" class="file-input" type="file" accept="image/*,.heic,.heif">
+      <button id="saveBtn" class="btn btn-accent">PNG 저장</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section id="stageWrap" class="stage-wrap bg-dark">
+      <div class="zoom-bar">
+        <button id="zoomOutBtn" class="zoom-btn" type="button" title="축소">－</button>
+        <button id="zoomResetBtn" class="zoom-btn" type="button" title="원래 크기">1.0x</button>
+        <button id="zoomInBtn" class="zoom-btn" type="button" title="확대">＋</button>
+        <button id="panToggleBtn" class="zoom-btn" type="button" title="화면 이동">✋ 이동</button>
+      </div>
+      <div id="canvasViewport" class="canvas-viewport">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+      <div id="hintPill" class="hint-pill">사진 위를 가로질러 선을 그으면 찢어집니다</div>
+    </section>
+
+    <aside class="controls">
+      <div class="card">
+        <div class="section-label">작업 도구</div>
+        <div class="tool-grid">
+          <button class="seg-btn active" data-tool="tear" type="button">✂️ 찢기</button>
+          <button class="seg-btn" data-tool="stitch" type="button">🪡 빨간 실</button>
+          <button class="seg-btn" data-tool="staple" type="button">📎 스테이플</button>
+          <button class="seg-btn" data-tool="masking_tape" type="button">🩹 종이테이프</button>
+          <button class="seg-btn" data-tool="clear_tape" type="button">🎞️ 투명테이프</button>
+          <button class="seg-btn" data-tool="punch" type="button">🕳️ 펀칭구멍</button>
+        </div>
+        <div class="action-grid">
+          <button id="randomLineTearBtn" class="btn" type="button">〰️ 무작위 선 찢기</button>
+          <button id="randomShapeTearBtn" class="btn" type="button">🔷 무작위 도형 찢기</button>
+        </div>
+        <div class="action-grid">
+          <button id="undoBtn" class="btn" type="button" disabled>되돌리기</button>
+          <button id="resetBtn" class="btn" type="button">원본 초기화</button>
+        </div>
+        <button id="sampleBtn" class="btn" type="button" style="width:100%;">샘플 사진 불러오기</button>
+      </div>
+
+      <div id="attachScaleCard" class="card hidden">
+        <div class="section-label">봉합 · 고정 요소 크기</div>
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>굵기 / 너비 배율</span>
+            <span id="attachScaleVal" class="slider-val">1.0x</span>
+          </div>
+          <input id="attachScaleRange" type="range" min="0.5" max="2.5" step="0.1" value="1.0">
+        </div>
+      </div>
+
+      <div id="tearSettingsCard" class="card">
+        <div class="section-label">랑데뷰 화이트 물성 설정</div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>순백 종이결 너비 (속살)</span>
+            <span id="deckleVal" class="slider-val">10 px</span>
+          </div>
+          <input id="deckleRange" type="range" min="2" max="24" step="1" value="10">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>찢김 거칠기 (섬유질)</span>
+            <span id="roughVal" class="slider-val">8</span>
+          </div>
+          <input id="roughRange" type="range" min="2" max="16" step="1" value="8">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>조각 벌어짐 (틈 간격)</span>
+            <span id="gapVal" class="slider-val">0 px</span>
+          </div>
+          <input id="gapRange" type="range" min="0" max="60" step="2" value="0">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>비틀림 / 어긋남</span>
+            <span id="twistVal" class="slider-val">0°</span>
+          </div>
+          <input id="twistRange" type="range" min="-12" max="12" step="0.5" value="0">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">배경 (전시 벽면 / 저장 배경)</div>
+        <div class="bg-chips">
+          <button class="chip active" data-bg="dark" type="button">어두운 벽</button>
+          <button class="chip" data-bg="white" type="button">흰 벽</button>
+          <button class="chip" data-bg="transparent" type="button">투명 PNG</button>
+        </div>
+        <div id="statusMsg" class="status-msg">사진을 올리거나 샘플 위에서 바로 선을 그어 보세요.</div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('mainCanvas');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+  const canvasViewport = document.getElementById('canvasViewport');
+  const hintPill = document.getElementById('hintPill');
+  const statusMsg = document.getElementById('statusMsg');
+
+  const photoInput = document.getElementById('photoInput');
+  const saveBtn = document.getElementById('saveBtn');
+  const toolBtns = document.querySelectorAll('.tool-grid .seg-btn');
+  const tearSettingsCard = document.getElementById('tearSettingsCard');
+  const attachScaleCard = document.getElementById('attachScaleCard');
+  const attachScaleRange = document.getElementById('attachScaleRange');
+  const attachScaleVal = document.getElementById('attachScaleVal');
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+  const zoomResetBtn = document.getElementById('zoomResetBtn');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const panToggleBtn = document.getElementById('panToggleBtn');
+  const undoBtn = document.getElementById('undoBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const randomLineTearBtn = document.getElementById('randomLineTearBtn');
+  const randomShapeTearBtn = document.getElementById('randomShapeTearBtn');
+  const sampleBtn = document.getElementById('sampleBtn');
+
+  const deckleRange = document.getElementById('deckleRange');
+  const roughRange = document.getElementById('roughRange');
+  const gapRange = document.getElementById('gapRange');
+  const twistRange = document.getElementById('twistRange');
+  const deckleVal = document.getElementById('deckleVal');
+  const roughVal = document.getElementById('roughVal');
+  const gapVal = document.getElementById('gapVal');
+  const twistVal = document.getElementById('twistVal');
+
+  let mode = 'tear'; // 'tear' | 'stitch' | 'staple' | 'masking_tape' | 'clear_tape' | 'punch'
+  let bgMode = 'dark'; // 'dark' | 'white' | 'transparent'
+  let baseCanvas = null; // original image bitmap canvas
+  let workCanvas = null; // current state canvas
+  let historyStack = [];
+  const MAX_HISTORY = 12;
+
+  // Zoom & Pan state
+  let zoom = 1;
+  let panX = 0;
+  let panY = 0;
+  let panMode = false;
+  const activePointers = new Map();
+  let isPinching = false;
+  let pinchStartDist = 0;
+  let pinchStartZoom = 1;
+  let pinchStartMid = { x: 0, y: 0 };
+  let pinchStartPan = { x: 0, y: 0 };
+  let isPanning = false;
+  let panStartClient = { x: 0, y: 0 };
+  let panStartOffset = { x: 0, y: 0 };
+
+  let isDrawing = false;
+  let strokePoints = [];
+
+  function applyTransform() {
+    canvasViewport.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    zoomResetBtn.textContent = `${zoom.toFixed(1)}x`;
+  }
+
+  function setZoom(nextZoom) {
+    zoom = Math.max(1, Math.min(6, nextZoom));
+    if (zoom === 1) {
+      panX = 0;
+      panY = 0;
+    }
+    applyTransform();
+  }
+
+  zoomInBtn.addEventListener('click', () => setZoom(zoom + 0.5));
+  zoomOutBtn.addEventListener('click', () => setZoom(zoom - 0.5));
+  zoomResetBtn.addEventListener('click', () => {
+    zoom = 1;
+    panX = 0;
+    panY = 0;
+    applyTransform();
+  });
+  panToggleBtn.addEventListener('click', () => {
+    panMode = !panMode;
+    panToggleBtn.classList.toggle('active', panMode);
+    canvas.classList.toggle('pan-cursor', panMode);
+    hintPill.textContent = panMode
+      ? '한 손가락으로 드래그해 확대된 사진을 이동합니다'
+      : toolHints[mode];
+  });
+
+  // Sync labels
+  function updateLabels() {
+    deckleVal.textContent = `${deckleRange.value} px`;
+    roughVal.textContent = `${roughRange.value}`;
+    gapVal.textContent = `${gapRange.value} px`;
+    twistVal.textContent = `${twistRange.value}°`;
+    attachScaleVal.textContent = `${Number(attachScaleRange.value).toFixed(1)}x`;
+  }
+  [deckleRange, roughRange, gapRange, twistRange, attachScaleRange].forEach(el => {
+    el.addEventListener('input', updateLabels);
+  });
+  updateLabels();
+
+  // Generate sample monochrome artwork (so user can test immediately)
+  function createSampleArtwork() {
+    const w = 1200;
+    const h = 1500;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d');
+
+    const grad = g.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#1e1f24');
+    grad.addColorStop(0.45, '#52525b');
+    grad.addColorStop(0.75, '#a1a1aa');
+    grad.addColorStop(1, '#27272a');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+
+    // Subtle organic grain & horizon
+    g.fillStyle = 'rgba(255,255,255,0.08)';
+    for (let i = 0; i < 40; i++) {
+      const y = 300 + i * 24 + Math.sin(i * 0.4) * 18;
+      g.fillRect(0, y, w, 2);
+    }
+
+    // Central focal silhouette
+    const rad = g.createRadialGradient(w * 0.5, h * 0.44, 20, w * 0.5, h * 0.44, 420);
+    rad.addColorStop(0, 'rgba(255,255,255,0.55)');
+    rad.addColorStop(0.5, 'rgba(200,200,205,0.16)');
+    rad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rad;
+    g.fillRect(0, 0, w, h);
+
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    g.font = '600 26px Pretendard, sans-serif';
+    g.fillText('SAMPLE · RENDEZVOUS WHITE TEST', 56, h - 64);
+
+    return c;
+  }
+
+  function cloneCanvas(src) {
+    const c = document.createElement('canvas');
+    c.width = src.width;
+    c.height = src.height;
+    c.getContext('2d').drawImage(src, 0, 0);
+    return c;
+  }
+
+  function setBaseImageCanvas(c) {
+    baseCanvas = cloneCanvas(c);
+    workCanvas = cloneCanvas(c);
+    historyStack = [];
+    undoBtn.disabled = true;
+    renderMain();
+  }
+
+  function pushHistory() {
+    if (!workCanvas) return;
+    historyStack.push(cloneCanvas(workCanvas));
+    if (historyStack.length > MAX_HISTORY) historyStack.shift();
+    undoBtn.disabled = false;
+  }
+
+  function renderMain(overlayFn) {
+    if (!workCanvas) return;
+    canvas.width = workCanvas.width;
+    canvas.height = workCanvas.height;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (bgMode === 'dark') {
+      ctx.fillStyle = '#141416';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else if (bgMode === 'white') {
+      ctx.fillStyle = '#f2f2f0';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    ctx.drawImage(workCanvas, 0, 0);
+    if (overlayFn) overlayFn(ctx);
+  }
+
+  // Load uploaded image with safe max dimension (2000px)
+  photoInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const MAX_DIM = 2000;
+      let w = img.naturalWidth;
+      let h = img.naturalHeight;
+      if (w > MAX_DIM || h > MAX_DIM) {
+        const scale = MAX_DIM / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      setBaseImageCanvas(c);
+      statusMsg.textContent = `불러옴: ${w} × ${h}px`;
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+    photoInput.value = '';
+  });
+
+  sampleBtn.addEventListener('click', () => {
+    setBaseImageCanvas(createSampleArtwork());
+    statusMsg.textContent = '샘플 이미지를 불러왔습니다.';
+  });
+
+  // Tool selection
+  const toolHints = {
+    tear: '사진 위를 가로질러 선을 그으면 찢어집니다 (두 손가락 확대 가능)',
+    stitch: '찢긴 틈 양쪽을 이어 선을 그으면 빨간 실로 꿰맵니다',
+    staple: '찍을 위치에 선을 그으면 금속 스테이플 심이 박힙니다',
+    masking_tape: '붙일 위치에 선을 그으면 미색 종이 테이프가 붙습니다',
+    clear_tape: '붙일 위치에 선을 그으면 반투명 셀로판 테이프가 붙습니다',
+    punch: '원하는 위치를 탭하면 종이에 펀칭 구멍을 뚫습니다'
+  };
+
+  toolBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      mode = btn.dataset.tool;
+      toolBtns.forEach(b => b.classList.remove('active', 'stitch-active'));
+      btn.classList.add('active');
+      if (mode === 'stitch') btn.classList.add('stitch-active');
+
+      // Exit panMode automatically when picking a drawing tool
+      if (panMode) {
+        panMode = false;
+        panToggleBtn.classList.remove('active');
+        canvas.classList.remove('pan-cursor');
+      }
+
+      tearSettingsCard.classList.toggle('hidden', mode !== 'tear');
+      attachScaleCard.classList.toggle('hidden', mode === 'tear');
+      hintPill.textContent = toolHints[mode];
+    });
+  });
+
+  // Background chips
+  document.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      bgMode = btn.dataset.bg;
+      stageWrap.className = 'stage-wrap ' + (bgMode === 'white' ? 'bg-white' : bgMode === 'transparent' ? 'bg-checker' : 'bg-dark');
+      renderMain();
+    });
+  });
+
+  undoBtn.addEventListener('click', () => {
+    if (!historyStack.length) return;
+    workCanvas = historyStack.pop();
+    undoBtn.disabled = historyStack.length === 0;
+    renderMain();
+    statusMsg.textContent = '이전 단계로 되돌렸습니다.';
+  });
+
+  resetBtn.addEventListener('click', () => {
+    if (!baseCanvas) return;
+    pushHistory();
+    workCanvas = cloneCanvas(baseCanvas);
+    renderMain();
+    statusMsg.textContent = '원본 상태로 초기화했습니다.';
+  });
+
+  // Pointer coordinate mapping (works accurately under any CSS zoom/pan)
+  function getCanvasPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  // Wheel zoom for desktop
+  stageWrap.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.25 : -0.25;
+    setZoom(zoom + delta);
+  }, { passive: false });
+
+  stageWrap.addEventListener('pointerdown', (e) => {
+    if (!workCanvas) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    // Two-finger pinch/pan gesture
+    if (activePointers.size === 2) {
+      isDrawing = false;
+      isPanning = false;
+      isPinching = true;
+      renderMain();
+      const pts = Array.from(activePointers.values());
+      pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      pinchStartZoom = zoom;
+      pinchStartMid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+      pinchStartPan = { x: panX, y: panY };
+      return;
+    }
+
+    if (activePointers.size > 2) return;
+
+    // Single-finger pan mode
+    if (panMode) {
+      isPanning = true;
+      panStartClient = { x: e.clientX, y: e.clientY };
+      panStartOffset = { x: panX, y: panY };
+      return;
+    }
+
+    // Single-finger tool stroke on canvas
+    if (e.target !== canvas) return;
+    canvas.setPointerCapture(e.pointerId);
+    isDrawing = true;
+    strokePoints = [getCanvasPos(e)];
+  });
+
+  stageWrap.addEventListener('pointermove', (e) => {
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    if (isPinching && activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const mid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+      zoom = Math.max(1, Math.min(6, pinchStartZoom * (dist / pinchStartDist)));
+      if (zoom === 1) {
+        panX = 0;
+        panY = 0;
+      } else {
+        panX = pinchStartPan.x + (mid.x - pinchStartMid.x);
+        panY = pinchStartPan.y + (mid.y - pinchStartMid.y);
+      }
+      applyTransform();
+      return;
+    }
+
+    if (isPanning) {
+      panX = panStartOffset.x + (e.clientX - panStartClient.x);
+      panY = panStartOffset.y + (e.clientY - panStartClient.y);
+      applyTransform();
+      return;
+    }
+
+    if (!isDrawing) return;
+    const p = getCanvasPos(e);
+    const last = strokePoints[strokePoints.length - 1];
+    const dist = Math.hypot(p.x - last.x, p.y - last.y);
+    if (dist > 3 / zoom) {
+      strokePoints.push(p);
+      renderMain((c) => {
+        c.save();
+        c.beginPath();
+        c.moveTo(strokePoints[0].x, strokePoints[0].y);
+        for (let i = 1; i < strokePoints.length; i++) {
+          c.lineTo(strokePoints[i].x, strokePoints[i].y);
+        }
+        c.lineWidth = (mode === 'stitch' ? 3.5 : 2.5) / zoom;
+        if (mode === 'stitch') {
+          c.strokeStyle = '#e11d48';
+        } else if (mode === 'staple') {
+          c.strokeStyle = '#d4d4d8';
+        } else if (mode === 'masking_tape') {
+          c.strokeStyle = 'rgba(236, 226, 198, 0.9)';
+        } else if (mode === 'clear_tape') {
+          c.strokeStyle = 'rgba(220, 235, 255, 0.85)';
+        } else {
+          c.strokeStyle = 'rgba(255,255,255,0.9)';
+          c.setLineDash([8 / zoom, 6 / zoom]);
+        }
+        c.stroke();
+        c.restore();
+      });
+    }
+  });
+
+  function endPointer(e) {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) {
+      isPinching = false;
+    }
+    if (isPanning && activePointers.size === 0) {
+      isPanning = false;
+    }
+    if (!isDrawing) return;
+    isDrawing = false;
+
+    if (mode === 'punch') {
+      if (strokePoints.length >= 1) {
+        applyPunch(strokePoints[0]);
+      } else {
+        renderMain();
+      }
+      return;
+    }
+
+    if (strokePoints.length < 2) {
+      renderMain();
+      return;
+    }
+    const totalLen = strokePoints.reduce((acc, p, i) => {
+      if (i === 0) return 0;
+      return acc + Math.hypot(p.x - strokePoints[i - 1].x, p.y - strokePoints[i - 1].y);
+    }, 0);
+
+    const minLen = mode === 'tear' ? 35 : 10;
+    if (totalLen < minLen) {
+      renderMain();
+      return;
+    }
+
+    if (mode === 'tear') {
+      const p0 = strokePoints[0];
+      const pN = strokePoints[strokePoints.length - 1];
+      const closeDist = Math.hypot(pN.x - p0.x, pN.y - p0.y);
+      const closeThresh = Math.max(55, Math.min(workCanvas.width, workCanvas.height) * 0.08);
+      if (strokePoints.length > 10 && closeDist <= closeThresh && totalLen > closeThresh * 2.5) {
+        applyClosedShapeTear(strokePoints, '자유 도형');
+      } else {
+        applyRendezvousTear(strokePoints);
+      }
+    } else if (mode === 'stitch') {
+      applyRedStitch(strokePoints);
+    } else if (mode === 'staple') {
+      applyStaple(strokePoints);
+    } else if (mode === 'masking_tape' || mode === 'clear_tape') {
+      applyTape(strokePoints, mode);
+    }
+  }
+
+  stageWrap.addEventListener('pointerup', endPointer);
+  stageWrap.addEventListener('pointercancel', endPointer);
+
+  // Random tear buttons: Line mode vs Shape mode
+  let lastLinePattern = '';
+  randomLineTearBtn.addEventListener('click', () => {
+    if (!workCanvas) return;
+    const w = workCanvas.width;
+    const h = workCanvas.height;
+    const patterns = ['wave', 'corner_arc', 'zigzag', 'line'];
+    const pool = patterns.filter(p => p !== lastLinePattern);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    lastLinePattern = pick;
+
+    if (pick === 'wave') {
+      const horizontal = Math.random() > 0.4;
+      const pts = [];
+      const steps = 8;
+      if (horizontal) {
+        const baseY = h * (0.28 + Math.random() * 0.44);
+        const amp = h * (0.08 + Math.random() * 0.14);
+        const phase = Math.random() * Math.PI * 2;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          pts.push({
+            x: w * t,
+            y: baseY + Math.sin(t * Math.PI * (1.5 + Math.random() * 0.8) + phase) * amp
+          });
+        }
+      } else {
+        const baseX = w * (0.28 + Math.random() * 0.44);
+        const amp = w * (0.08 + Math.random() * 0.14);
+        const phase = Math.random() * Math.PI * 2;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          pts.push({
+            x: baseX + Math.sin(t * Math.PI * (1.5 + Math.random() * 0.8) + phase) * amp,
+            y: h * t
+          });
+        }
+      }
+      applyRendezvousTear(pts, 'S자 곡선');
+    } else if (pick === 'corner_arc') {
+      const corner = Math.floor(Math.random() * 4);
+      const rx = w * (0.42 + Math.random() * 0.36);
+      const ry = h * (0.42 + Math.random() * 0.36);
+      const pts = [];
+      const segs = 12;
+      for (let i = 0; i <= segs; i++) {
+        const a = (Math.PI * 0.5) * (i / segs);
+        let x, y;
+        if (corner === 0) { x = Math.cos(a) * rx; y = Math.sin(a) * ry; }
+        else if (corner === 1) { x = w - Math.cos(a) * rx; y = Math.sin(a) * ry; }
+        else if (corner === 2) { x = w - Math.cos(a) * rx; y = h - Math.sin(a) * ry; }
+        else { x = Math.cos(a) * rx; y = h - Math.sin(a) * ry; }
+        pts.push({ x, y });
+      }
+      applyRendezvousTear(pts, '모서리 아치 곡선');
+    } else if (pick === 'zigzag') {
+      const horizontal = Math.random() > 0.4;
+      const pts = [];
+      const count = 5 + Math.floor(Math.random() * 4);
+      if (horizontal) {
+        const baseY = h * (0.3 + Math.random() * 0.4);
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          const dir = i % 2 === 0 ? 1 : -1;
+          pts.push({
+            x: w * t,
+            y: baseY + dir * h * (0.05 + Math.random() * 0.13)
+          });
+        }
+      } else {
+        const baseX = w * (0.3 + Math.random() * 0.4);
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          const dir = i % 2 === 0 ? 1 : -1;
+          pts.push({
+            x: baseX + dir * w * (0.05 + Math.random() * 0.13),
+            y: h * t
+          });
+        }
+      }
+      applyRendezvousTear(pts, '불규칙 지그재그');
+    } else {
+      const horizontal = Math.random() > 0.35;
+      let pts = [];
+      if (horizontal) {
+        const y1 = h * (0.2 + Math.random() * 0.6);
+        const y2 = h * (0.2 + Math.random() * 0.6);
+        pts = [{ x: 0, y: y1 }, { x: w, y: y2 }];
+      } else {
+        const x1 = w * (0.2 + Math.random() * 0.6);
+        const x2 = w * (0.2 + Math.random() * 0.6);
+        pts = [{ x: x1, y: 0 }, { x: x2, y: h }];
+      }
+      applyRendezvousTear(pts, '사선');
+    }
+  });
+
+  let lastShapePattern = '';
+  randomShapeTearBtn.addEventListener('click', () => {
+    if (!workCanvas) return;
+    const w = workCanvas.width;
+    const h = workCanvas.height;
+    const patterns = ['circle', 'rect', 'triangle', 'polygon'];
+    const pool = patterns.filter(p => p !== lastShapePattern);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    lastShapePattern = pick;
+
+    if (pick === 'circle') {
+      const cx = w * (0.35 + Math.random() * 0.3);
+      const cy = h * (0.35 + Math.random() * 0.3);
+      const rx = Math.min(w, h) * (0.16 + Math.random() * 0.15);
+      const ry = rx * (0.82 + Math.random() * 0.36);
+      const rot = Math.random() * Math.PI;
+      const pts = [];
+      const segs = 48;
+      for (let i = 0; i < segs; i++) {
+        const a = (Math.PI * 2 * i) / segs;
+        const lx = Math.cos(a) * rx;
+        const ly = Math.sin(a) * ry;
+        pts.push({
+          x: cx + lx * Math.cos(rot) - ly * Math.sin(rot),
+          y: cy + lx * Math.sin(rot) + ly * Math.cos(rot)
+        });
+      }
+      applyClosedShapeTear(pts, '동그라미');
+    } else if (pick === 'rect') {
+      const cx = w * (0.35 + Math.random() * 0.3);
+      const cy = h * (0.35 + Math.random() * 0.3);
+      const rw = Math.min(w, h) * (0.28 + Math.random() * 0.22);
+      const rh = Math.min(w, h) * (0.24 + Math.random() * 0.24);
+      const rot = (Math.random() - 0.5) * 0.5;
+      const corners = [
+        { x: -rw / 2, y: -rh / 2 },
+        { x: rw / 2, y: -rh / 2 },
+        { x: rw / 2, y: rh / 2 },
+        { x: -rw / 2, y: rh / 2 }
+      ].map(p => ({
+        x: cx + p.x * Math.cos(rot) - p.y * Math.sin(rot),
+        y: cy + p.x * Math.sin(rot) + p.y * Math.cos(rot)
+      }));
+      applyClosedShapeTear(corners, '네모');
+    } else if (pick === 'triangle') {
+      const cx = w * (0.35 + Math.random() * 0.3);
+      const cy = h * (0.35 + Math.random() * 0.3);
+      const r = Math.min(w, h) * (0.22 + Math.random() * 0.16);
+      const baseA = Math.random() * Math.PI * 2;
+      const pts = [0, 1, 2].map(i => {
+        const a = baseA + (i * Math.PI * 2) / 3 + (Math.random() - 0.5) * 0.25;
+        const ri = r * (0.85 + Math.random() * 0.3);
+        return { x: cx + Math.cos(a) * ri, y: cy + Math.sin(a) * ri };
+      });
+      applyClosedShapeTear(pts, '세모');
+    } else {
+      const cx = w * (0.35 + Math.random() * 0.3);
+      const cy = h * (0.35 + Math.random() * 0.3);
+      const sides = 5 + Math.floor(Math.random() * 3);
+      const baseR = Math.min(w, h) * (0.20 + Math.random() * 0.14);
+      const baseA = Math.random() * Math.PI * 2;
+      const pts = [];
+      for (let i = 0; i < sides; i++) {
+        const a = baseA + (i * Math.PI * 2) / sides + (Math.random() - 0.5) * 0.22;
+        const r = baseR * (0.72 + Math.random() * 0.52);
+        pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+      }
+      applyClosedShapeTear(pts, '불규칙 다각형');
+    }
+  });
+
+  // --- Core Algorithm 1: Rendezvous White Paper Tear ---
+  // Extends a stroke cleanly to the nearest bounding box edges so the paper splits into 2 pieces
+  function extendToEdges(points, w, h) {
+    const pad = 40;
+    const p0 = points[0];
+    const p1 = points[1];
+    const pN = points[points.length - 1];
+    const pPrev = points[points.length - 2];
+
+    function projectRay(start, dirX, dirY) {
+      const len = Math.hypot(dirX, dirY) || 1;
+      const ux = dirX / len;
+      const uy = dirY / len;
+      const dist = Math.max(w, h) * 1.5;
+      return { x: start.x + ux * dist, y: start.y + uy * dist };
+    }
+
+    const startExt = projectRay(p0, p0.x - p1.x, p0.y - p1.y);
+    const endExt = projectRay(pN, pN.x - pPrev.x, pN.y - pPrev.y);
+
+    // Resample finely every ~3px along polyline for crisp paper fiber detail
+    const raw = [startExt, ...points, endExt];
+    const resampled = [];
+    const STEP = 3;
+    for (let i = 0; i < raw.length - 1; i++) {
+      const a = raw[i];
+      const b = raw[i + 1];
+      const segLen = Math.hypot(b.x - a.x, b.y - a.y);
+      const steps = Math.max(1, Math.floor(segLen / STEP));
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps;
+        const px = a.x + (b.x - a.x) * t;
+        const py = a.y + (b.y - a.y) * t;
+        if (px >= -pad && px <= w + pad && py >= -pad && py <= h + pad) {
+          resampled.push({ x: px, y: py });
+        }
+      }
+    }
+    if (resampled.length < 4) {
+      return [{ x: -pad, y: p0.y }, { x: w + pad, y: pN.y }];
+    }
+    return resampled;
+  }
+
+  // Build reusable Rendezvous cotton paper pulp texture pattern
+  function createPaperPulpPattern() {
+    const p = document.createElement('canvas');
+    p.width = 96;
+    p.height = 96;
+    const g = p.getContext('2d');
+    g.fillStyle = '#faf9f6';
+    g.fillRect(0, 0, 96, 96);
+
+    // Subtle cotton fiber speckles & short threads
+    for (let i = 0; i < 320; i++) {
+      const x = Math.random() * 96;
+      const y = Math.random() * 96;
+      const shade = Math.random() > 0.45 ? 'rgba(218, 216, 210, 0.42)' : 'rgba(255, 255, 255, 0.85)';
+      g.fillStyle = shade;
+      g.fillRect(x, y, 1 + Math.random() * 1.5, 1 + Math.random() * 1.5);
+    }
+    for (let i = 0; i < 45; i++) {
+      const x = Math.random() * 96;
+      const y = Math.random() * 96;
+      const ang = Math.random() * Math.PI * 2;
+      const len = 3 + Math.random() * 6;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+      g.strokeStyle = Math.random() > 0.5 ? 'rgba(210, 208, 200, 0.35)' : 'rgba(255, 255, 255, 0.7)';
+      g.lineWidth = 0.7;
+      g.stroke();
+    }
+    return p;
+  }
+  const pulpPatternCanvas = createPaperPulpPattern();
+
+  // Add multi-octave fractal paper fiber roughness
+  function buildJaggedTearPath(basePts, roughness) {
+    const out = [];
+    let macro = 0;
+    let mid = 0;
+    let micro = 0;
+    for (let i = 0; i < basePts.length; i++) {
+      const prev = basePts[Math.max(0, i - 1)];
+      const next = basePts[Math.min(basePts.length - 1, i + 1)];
+      const dx = next.x - prev.x;
+      const dy = next.y - prev.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+
+      // 3-octave paper tear noise: macro wave + fiber kinks + micro teeth
+      macro = macro * 0.94 + (Math.random() - 0.5) * roughness * 1.4;
+      mid = mid * 0.65 + (Math.random() - 0.5) * roughness * 1.1;
+      micro = (Math.random() - 0.5) * roughness * 0.65;
+      const offset = macro + mid + micro;
+
+      out.push({
+        x: basePts[i].x + nx * offset,
+        y: basePts[i].y + ny * offset,
+        nx,
+        ny
+      });
+    }
+    return out;
+  }
+
+  // Create asymmetric Rendezvous White torn deckle edge (inner exposed white pulp)
+  function buildDeckleEdge(tearPts, sideSign, deckleWidth, biasSeed) {
+    const out = [];
+    let wave = deckleWidth * biasSeed;
+    let fine = 0;
+    for (let i = 0; i < tearPts.length; i++) {
+      // Natural peeling width varies along the tear (wide delamination pockets vs crisp edge)
+      const target = deckleWidth * (0.25 + 1.15 * Math.abs(Math.sin(i * 0.045 + biasSeed * 6)));
+      wave = wave * 0.86 + target * 0.14;
+      fine = fine * 0.45 + (Math.random() - 0.5) * deckleWidth * 0.48;
+      const wOff = Math.max(0.8, wave + fine);
+      out.push({
+        x: tearPts[i].x + tearPts[i].nx * sideSign * wOff,
+        y: tearPts[i].y + tearPts[i].ny * sideSign * wOff,
+        width: wOff
+      });
+    }
+    return out;
+  }
+
+  function applyRendezvousTear(rawPoints, label) {
+    pushHistory();
+    const w = workCanvas.width;
+    const h = workCanvas.height;
+    const deckleWidth = Number(deckleRange.value);
+    const roughness = Number(roughRange.value);
+    const gapPx = Number(gapRange.value);
+    const twistDeg = Number(twistRange.value);
+
+    const ext = extendToEdges(rawPoints, w, h);
+    const tearPts = buildJaggedTearPath(ext, roughness);
+
+    // Determine normal direction of the tear to separate Piece A and Piece B
+    const pFirst = tearPts[0];
+    const pLast = tearPts[tearPts.length - 1];
+    const vx = pLast.x - pFirst.x;
+    const vy = pLast.y - pFirst.y;
+    const vLen = Math.hypot(vx, vy) || 1;
+    const normX = -vy / vLen;
+    const normY = vx / vLen;
+
+    // Big bounding polygon closure for side +1 and side -1
+    const FAR = Math.max(w, h) * 3;
+    // Asymmetric peeling: one side peels wider than the other like real cotton paper
+    const peelBiasA = 0.75 + Math.random() * 0.5;
+    const peelBiasB = 0.35 + Math.random() * 0.4;
+
+    function createHalfPiece(sideSign, peelBias) {
+      const piece = document.createElement('canvas');
+      piece.width = w;
+      piece.height = h;
+      const pg = piece.getContext('2d');
+
+      // 1. Clip to full half-plane bounded by tearPts (extended far beyond corners so rectangle never clips)
+      const ux = vx / vLen;
+      const uy = vy / vLen;
+      const outerStart = { x: pFirst.x - ux * FAR, y: pFirst.y - uy * FAR };
+      const outerEnd = { x: pLast.x + ux * FAR, y: pLast.y + uy * FAR };
+
+      pg.save();
+      pg.beginPath();
+      pg.moveTo(outerStart.x, outerStart.y);
+      pg.lineTo(tearPts[0].x, tearPts[0].y);
+      for (let i = 1; i < tearPts.length; i++) {
+        pg.lineTo(tearPts[i].x, tearPts[i].y);
+      }
+      pg.lineTo(outerEnd.x, outerEnd.y);
+      pg.lineTo(outerEnd.x + normX * sideSign * FAR, outerEnd.y + normY * sideSign * FAR);
+      pg.lineTo(outerStart.x + normX * sideSign * FAR, outerStart.y + normY * sideSign * FAR);
+      pg.closePath();
+      pg.clip();
+
+      // Draw original image
+      pg.drawImage(workCanvas, 0, 0);
+
+      // 2. Rendezvous White exposed paper pulp deckle along the torn edge
+      const decklePts = buildDeckleEdge(tearPts, sideSign, deckleWidth, peelBias);
+
+      pg.beginPath();
+      pg.moveTo(tearPts[0].x, tearPts[0].y);
+      for (let i = 1; i < tearPts.length; i++) {
+        pg.lineTo(tearPts[i].x, tearPts[i].y);
+      }
+      for (let i = decklePts.length - 1; i >= 0; i--) {
+        pg.lineTo(decklePts[i].x, decklePts[i].y);
+      }
+      pg.closePath();
+
+      // Textured cotton pulp fill
+      const pat = pg.createPattern(pulpPatternCanvas, 'repeat');
+      pg.fillStyle = pat || '#faf9f6';
+      pg.fill();
+
+      // Subtle inner pulp shading gradient from peeled emulsion edge toward torn tip
+      pg.save();
+      pg.clip();
+      pg.beginPath();
+      pg.moveTo(tearPts[0].x, tearPts[0].y);
+      for (let i = 1; i < tearPts.length; i++) {
+        pg.lineTo(tearPts[i].x, tearPts[i].y);
+      }
+      pg.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      pg.lineWidth = 2.5;
+      pg.stroke();
+
+      // Micro paper fiber strands inside pulp
+      for (let i = 0; i < tearPts.length; i += 2) {
+        if (Math.random() > 0.35) {
+          const tp = tearPts[i];
+          const dp = decklePts[i];
+          pg.beginPath();
+          pg.moveTo(tp.x, tp.y);
+          pg.lineTo(
+            dp.x + (Math.random() - 0.5) * 4,
+            dp.y + (Math.random() - 0.5) * 4
+          );
+          pg.strokeStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.75)' : 'rgba(215,212,204,0.45)';
+          pg.lineWidth = 0.6 + Math.random() * 0.8;
+          pg.stroke();
+        }
+      }
+      pg.restore();
+
+      // Peeled emulsion lip shadow & micro-chips along deckle boundary
+      pg.beginPath();
+      pg.moveTo(decklePts[0].x, decklePts[0].y);
+      for (let i = 1; i < decklePts.length; i++) {
+        pg.lineTo(decklePts[i].x, decklePts[i].y);
+      }
+      pg.strokeStyle = 'rgba(20, 20, 24, 0.22)';
+      pg.lineWidth = 1.1;
+      pg.stroke();
+
+      pg.beginPath();
+      pg.moveTo(decklePts[0].x, decklePts[0].y);
+      for (let i = 1; i < decklePts.length; i++) {
+        pg.lineTo(decklePts[i].x, decklePts[i].y);
+      }
+      pg.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      pg.lineWidth = 0.7;
+      pg.stroke();
+
+      // Fine paper fiber fuzz extending from the emulsion lip into the photo/pulp
+      for (let i = 0; i < decklePts.length; i += 2) {
+        if (Math.random() > 0.3) {
+          pg.beginPath();
+          pg.moveTo(decklePts[i].x, decklePts[i].y);
+          const fLen = 1.5 + Math.random() * (deckleWidth * 0.55);
+          const jx = (Math.random() - 0.5) * 3.5;
+          const jy = (Math.random() - 0.5) * 3.5;
+          pg.lineTo(
+            decklePts[i].x - tearPts[i].nx * sideSign * fLen * 0.4 + jx,
+            decklePts[i].y - tearPts[i].ny * sideSign * fLen * 0.4 + jy
+          );
+          pg.strokeStyle = 'rgba(250, 249, 246, 0.75)';
+          pg.lineWidth = 0.75;
+          pg.stroke();
+        }
+      }
+
+      pg.restore();
+
+      // Outer protruding paper fibers along the cut edge itself
+      pg.save();
+      for (let i = 0; i < tearPts.length; i += 2) {
+        if (Math.random() > 0.28) {
+          const tp = tearPts[i];
+          const fLen = 1.5 + Math.random() * 5.5;
+          const angJitter = (Math.random() - 0.5) * 0.9;
+          const fx = tp.nx * (-sideSign) * Math.cos(angJitter) - tp.ny * (-sideSign) * Math.sin(angJitter);
+          const fy = tp.nx * (-sideSign) * Math.sin(angJitter) + tp.ny * (-sideSign) * Math.cos(angJitter);
+          pg.beginPath();
+          pg.moveTo(tp.x, tp.y);
+          pg.lineTo(tp.x + fx * fLen, tp.y + fy * fLen);
+          pg.strokeStyle = 'rgba(250, 249, 246, 0.82)';
+          pg.lineWidth = 0.65 + Math.random() * 0.6;
+          pg.stroke();
+        }
+      }
+      pg.restore();
+
+      return piece;
+    }
+
+    const pieceA = createHalfPiece(1, peelBiasA);
+    const pieceB = createHalfPiece(-1, peelBiasB);
+
+    // Composite both halves onto new workCanvas; keep exact alignment when gap=0 & twist=0
+    const next = document.createElement('canvas');
+    next.width = w;
+    next.height = h;
+    const ng = next.getContext('2d');
+
+    const halfGap = gapPx * 0.5;
+    const rad = (twistDeg * Math.PI) / 180;
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+
+    // Piece B (underneath)
+    ng.save();
+    if (gapPx > 0 || twistDeg !== 0) {
+      ng.shadowColor = 'rgba(0, 0, 0, 0.36)';
+      ng.shadowBlur = 10;
+      ng.shadowOffsetX = -normX * 2;
+      ng.shadowOffsetY = -normY * 2;
+      ng.translate(cx - normX * halfGap, cy - normY * halfGap);
+      ng.rotate(-rad * 0.5);
+      ng.translate(-cx, -cy);
+    }
+    ng.drawImage(pieceB, 0, 0);
+    ng.restore();
+
+    // Piece A (top layer casts subtle paper-thickness shadow onto Piece B)
+    ng.save();
+    ng.shadowColor = 'rgba(0, 0, 0, 0.42)';
+    ng.shadowBlur = gapPx > 0 ? 12 : 5;
+    ng.shadowOffsetX = normX * (gapPx > 0 ? 3.5 : 1.5);
+    ng.shadowOffsetY = normY * (gapPx > 0 ? 3.5 : 1.5);
+    if (gapPx > 0 || twistDeg !== 0) {
+      ng.translate(cx + normX * halfGap, cy + normY * halfGap);
+      ng.rotate(rad * 0.5);
+      ng.translate(-cx, -cy);
+    }
+    ng.drawImage(pieceA, 0, 0);
+    ng.restore();
+
+    workCanvas = next;
+    renderMain();
+    statusMsg.textContent = label
+      ? `무작위 찢기 적용: ${label}`
+      : '랑데뷰 화이트 찢기 적용 완료 (사진 정렬 유지)';
+  }
+
+  // --- Core Algorithm 1-B: Closed Shape Tear (Circle, Rect, Triangle, Free Loop) ---
+  function applyClosedShapeTear(rawLoopPoints, label) {
+    pushHistory();
+    const w = workCanvas.width;
+    const h = workCanvas.height;
+    const deckleWidth = Number(deckleRange.value);
+    const roughness = Number(roughRange.value);
+    const gapPx = Number(gapRange.value);
+    const twistDeg = Number(twistRange.value);
+
+    // Close loop and resample every ~3px
+    const closed = [...rawLoopPoints, rawLoopPoints[0]];
+    const resampled = [];
+    const STEP = 3;
+    for (let i = 0; i < closed.length - 1; i++) {
+      const a = closed[i];
+      const b = closed[i + 1];
+      const segLen = Math.hypot(b.x - a.x, b.y - a.y);
+      const steps = Math.max(1, Math.floor(segLen / STEP));
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps;
+        resampled.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      }
+    }
+    if (resampled.length < 12) return;
+
+    // Ensure consistent signed area (winding) so normal consistently points outward or inward
+    let signedArea = 0;
+    for (let i = 0; i < resampled.length; i++) {
+      const p1 = resampled[i];
+      const p2 = resampled[(i + 1) % resampled.length];
+      signedArea += (p1.x * p2.y - p2.x * p1.y);
+    }
+    if (signedArea < 0) resampled.reverse(); // enforce CCW in screen coords -> (-dy, dx) points inward
+
+    // Build seamless closed jagged tear path
+    const N = resampled.length;
+    const rawOffsets = [];
+    let macro = 0, mid = 0, micro = 0;
+    for (let i = 0; i < N; i++) {
+      macro = macro * 0.92 + (Math.random() - 0.5) * roughness * 1.25;
+      mid = mid * 0.62 + (Math.random() - 0.5) * roughness * 1.0;
+      micro = (Math.random() - 0.5) * roughness * 0.55;
+      rawOffsets.push(macro + mid + micro);
+    }
+    // Smooth seam between end and start
+    const blendLen = Math.min(14, Math.floor(N / 4));
+    for (let k = 0; k < blendLen; k++) {
+      const t = k / blendLen;
+      const idx = N - blendLen + k;
+      rawOffsets[idx] = rawOffsets[idx] * (1 - t) + rawOffsets[0] * t;
+    }
+
+    const tearPts = [];
+    for (let i = 0; i < N; i++) {
+      const prev = resampled[(i - 1 + N) % N];
+      const next = resampled[(i + 1) % N];
+      const dx = next.x - prev.x;
+      const dy = next.y - prev.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len; // inward normal after CCW enforcement
+      const ny = dx / len;
+      tearPts.push({
+        x: resampled[i].x + nx * rawOffsets[i],
+        y: resampled[i].y + ny * rawOffsets[i],
+        nx,
+        ny
+      });
+    }
+
+    // Compute centroid of shape
+    let cx = 0, cy = 0;
+    tearPts.forEach(p => { cx += p.x; cy += p.y; });
+    cx /= N; cy /= N;
+
+    function createShapePiece(isInner, peelBias) {
+      const piece = document.createElement('canvas');
+      piece.width = w;
+      piece.height = h;
+      const pg = piece.getContext('2d');
+      const sideSign = isInner ? 1 : -1; // +1 goes inward, -1 goes outward
+
+      pg.save();
+      pg.beginPath();
+      if (!isInner) {
+        pg.rect(0, 0, w, h);
+      }
+      pg.moveTo(tearPts[0].x, tearPts[0].y);
+      for (let i = 1; i < N; i++) {
+        pg.lineTo(tearPts[i].x, tearPts[i].y);
+      }
+      pg.closePath();
+      pg.clip(isInner ? 'nonzero' : 'evenodd');
+
+      pg.drawImage(workCanvas, 0, 0);
+
+      // Deckle pulp band along closed loop
+      const decklePts = buildDeckleEdge(tearPts, sideSign, deckleWidth, peelBias);
+      pg.beginPath();
+      pg.moveTo(tearPts[0].x, tearPts[0].y);
+      for (let i = 1; i < N; i++) pg.lineTo(tearPts[i].x, tearPts[i].y);
+      pg.closePath();
+      pg.moveTo(decklePts[0].x, decklePts[0].y);
+      for (let i = N - 1; i >= 1; i--) pg.lineTo(decklePts[i].x, decklePts[i].y);
+      pg.closePath();
+
+      const pat = pg.createPattern(pulpPatternCanvas, 'repeat');
+      pg.fillStyle = pat || '#faf9f6';
+      pg.fill('evenodd');
+
+      // Pulp edge highlight & lip shadow
+      pg.beginPath();
+      pg.moveTo(decklePts[0].x, decklePts[0].y);
+      for (let i = 1; i < N; i++) pg.lineTo(decklePts[i].x, decklePts[i].y);
+      pg.closePath();
+      pg.strokeStyle = 'rgba(20, 20, 24, 0.22)';
+      pg.lineWidth = 1.1;
+      pg.stroke();
+
+      // Protruding paper fibers
+      for (let i = 0; i < N; i += 2) {
+        if (Math.random() > 0.3) {
+          const tp = tearPts[i];
+          const fLen = 1.5 + Math.random() * 5;
+          pg.beginPath();
+          pg.moveTo(tp.x, tp.y);
+          pg.lineTo(
+            tp.x + tp.nx * (-sideSign) * fLen + (Math.random() - 0.5) * 2.5,
+            tp.y + tp.ny * (-sideSign) * fLen + (Math.random() - 0.5) * 2.5
+          );
+          pg.strokeStyle = 'rgba(250, 249, 246, 0.8)';
+          pg.lineWidth = 0.7;
+          pg.stroke();
+        }
+      }
+
+      pg.restore();
+      return piece;
+    }
+
+    const outerPiece = createShapePiece(false, 0.45 + Math.random() * 0.4);
+    const innerPiece = createShapePiece(true, 0.7 + Math.random() * 0.45);
+
+    const next = document.createElement('canvas');
+    next.width = w;
+    next.height = h;
+    const ng = next.getContext('2d');
+
+    ng.drawImage(outerPiece, 0, 0);
+
+    ng.save();
+    ng.shadowColor = 'rgba(0, 0, 0, 0.42)';
+    ng.shadowBlur = gapPx > 0 ? 12 : 5;
+    ng.shadowOffsetX = gapPx > 0 ? 3 : 1.5;
+    ng.shadowOffsetY = gapPx > 0 ? 3 : 1.5;
+    if (gapPx > 0 || twistDeg !== 0) {
+      const rad = (twistDeg * Math.PI) / 180;
+      ng.translate(cx + gapPx * 0.25, cy + gapPx * 0.25);
+      ng.rotate(rad * 0.7);
+      ng.translate(-cx, -cy);
+    }
+    ng.drawImage(innerPiece, 0, 0);
+    ng.restore();
+
+    workCanvas = next;
+    renderMain();
+    statusMsg.textContent = label
+      ? `무작위 찢기 적용: ${label}`
+      : '도형 찢기 적용 완료';
+  }
+
+  // --- Core Algorithm 2: Red Thread Stitch + Single Punching ---
+  function applyRedStitch(points) {
+    pushHistory();
+    const s = Number(attachScaleRange.value);
+    const pStart = points[0];
+    const pEnd = points[points.length - 1];
+    const len = Math.hypot(pEnd.x - pStart.x, pEnd.y - pStart.y);
+    const sag = Math.min(18, len * 0.12);
+    const mid = {
+      x: (pStart.x + pEnd.x) * 0.5 + (Math.random() - 0.5) * sag,
+      y: (pStart.y + pEnd.y) * 0.5 + (Math.random() - 0.5) * sag
+    };
+
+    const g = workCanvas.getContext('2d');
+    g.save();
+
+    // Single punching holes at both ends
+    [pStart, pEnd].forEach(pt => {
+      g.beginPath();
+      g.arc(pt.x, pt.y, 4.2 * s, 0, Math.PI * 2);
+      g.fillStyle = '#09090b';
+      g.fill();
+      g.lineWidth = 1.1 * s;
+      g.strokeStyle = 'rgba(255,255,255,0.5)';
+      g.stroke();
+    });
+
+    // Red thread shadow
+    g.beginPath();
+    g.moveTo(pStart.x, pStart.y);
+    g.quadraticCurveTo(mid.x, mid.y, pEnd.x, pEnd.y);
+    g.strokeStyle = 'rgba(0,0,0,0.45)';
+    g.lineWidth = 4.6 * s;
+    g.lineCap = 'round';
+    g.stroke();
+
+    // Red thread body (#c81e1e)
+    g.beginPath();
+    g.moveTo(pStart.x, pStart.y);
+    g.quadraticCurveTo(mid.x, mid.y, pEnd.x, pEnd.y);
+    g.strokeStyle = '#c81e1e';
+    g.lineWidth = 3.0 * s;
+    g.lineCap = 'round';
+    g.stroke();
+
+    // Subtle thread highlight
+    g.beginPath();
+    g.moveTo(pStart.x, pStart.y);
+    g.quadraticCurveTo(mid.x, mid.y, pEnd.x, pEnd.y);
+    g.strokeStyle = 'rgba(255, 175, 175, 0.35)';
+    g.lineWidth = 0.9 * s;
+    g.stroke();
+
+    g.restore();
+    renderMain();
+    statusMsg.textContent = '빨간 실 꿰매기 1땀 추가됨';
+  }
+
+  // --- Core Algorithm 3: Metal Staple ---
+  function applyStaple(points) {
+    pushHistory();
+    const s = Number(attachScaleRange.value);
+    const pStart = points[0];
+    const pEnd = points[points.length - 1];
+    const dx = pEnd.x - pStart.x;
+    const dy = pEnd.y - pStart.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const nx = -uy;
+    const ny = ux;
+
+    const g = workCanvas.getContext('2d');
+    g.save();
+
+    // Entry/exit puncture holes
+    [pStart, pEnd].forEach(pt => {
+      g.beginPath();
+      g.arc(pt.x, pt.y, 2.8 * s, 0, Math.PI * 2);
+      g.fillStyle = '#09090b';
+      g.fill();
+    });
+
+    // Drop shadow under staple wire
+    g.beginPath();
+    g.moveTo(pStart.x + nx * 2 * s, pStart.y + ny * 2 * s);
+    g.lineTo(pEnd.x + nx * 2 * s, pEnd.y + ny * 2 * s);
+    g.strokeStyle = 'rgba(0, 0, 0, 0.48)';
+    g.lineWidth = 5.2 * s;
+    g.lineCap = 'round';
+    g.stroke();
+
+    // Metallic staple body gradient
+    const grad = g.createLinearGradient(
+      pStart.x - nx * 4 * s, pStart.y - ny * 4 * s,
+      pStart.x + nx * 4 * s, pStart.y + ny * 4 * s
+    );
+    grad.addColorStop(0, '#71717a');
+    grad.addColorStop(0.35, '#f4f4f5');
+    grad.addColorStop(0.65, '#d4d4d8');
+    grad.addColorStop(1, '#52525b');
+
+    g.beginPath();
+    g.moveTo(pStart.x, pStart.y);
+    g.lineTo(pEnd.x, pEnd.y);
+    g.strokeStyle = grad;
+    g.lineWidth = 4.2 * s;
+    g.lineCap = 'butt';
+    g.stroke();
+
+    // Specular highlight line
+    g.beginPath();
+    g.moveTo(pStart.x - nx * 0.8 * s, pStart.y - ny * 0.8 * s);
+    g.lineTo(pEnd.x - nx * 0.8 * s, pEnd.y - ny * 0.8 * s);
+    g.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    g.lineWidth = 1.0 * s;
+    g.stroke();
+
+    g.restore();
+    renderMain();
+    statusMsg.textContent = '스테이플러 심을 찍었습니다.';
+  }
+
+  // --- Core Algorithm 4: Masking / Clear Tape ---
+  function applyTape(points, kind) {
+    pushHistory();
+    const s = Number(attachScaleRange.value);
+    const pStart = points[0];
+    const pEnd = points[points.length - 1];
+    const dx = pEnd.x - pStart.x;
+    const dy = pEnd.y - pStart.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ang = Math.atan2(dy, dx);
+    const tapeW = (kind === 'masking_tape' ? 38 : 34) * s;
+    const halfW = tapeW * 0.5;
+
+    const g = workCanvas.getContext('2d');
+    g.save();
+    g.translate(pStart.x, pStart.y);
+    g.rotate(ang);
+
+    // Build serrated/torn ends path from x=0 to x=len
+    function traceTapePath() {
+      g.beginPath();
+      g.moveTo(0, -halfW);
+      g.lineTo(len, -halfW);
+
+      const teeth = Math.max(5, Math.round(tapeW / (4.5 * s)));
+      for (let i = 1; i <= teeth; i++) {
+        const y = -halfW + (tapeW * i) / teeth;
+        const jag = kind === 'masking_tape'
+          ? (Math.random() - 0.5) * 7 * s
+          : (i % 2 === 0 ? 3.5 * s : -1.5 * s);
+        g.lineTo(len + jag, y);
+      }
+
+      g.lineTo(0, halfW);
+      for (let i = teeth - 1; i >= 0; i--) {
+        const y = -halfW + (tapeW * i) / teeth;
+        const jag = kind === 'masking_tape'
+          ? (Math.random() - 0.5) * 7 * s
+          : (i % 2 === 0 ? -3.5 * s : 1.5 * s);
+        g.lineTo(jag, y);
+      }
+      g.closePath();
+    }
+
+    traceTapePath();
+
+    if (kind === 'masking_tape') {
+      g.shadowColor = 'rgba(0, 0, 0, 0.22)';
+      g.shadowBlur = 4 * s;
+      g.shadowOffsetY = 1.5 * s;
+      g.fillStyle = 'rgba(235, 226, 200, 0.78)';
+      g.fill();
+
+      // Subtle paper grain inside masking tape
+      g.save();
+      g.clip();
+      g.shadowColor = 'transparent';
+      for (let i = 0; i < len * 0.4; i++) {
+        g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.18)' : 'rgba(180,165,135,0.12)';
+        g.fillRect(Math.random() * len, (Math.random() - 0.5) * tapeW, 3 * s, 1 * s);
+      }
+      g.restore();
+
+      traceTapePath();
+      g.strokeStyle = 'rgba(255, 250, 235, 0.4)';
+      g.lineWidth = 0.8 * s;
+      g.stroke();
+    } else {
+      // Clear archival/cellophane tape
+      g.shadowColor = 'rgba(0, 0, 0, 0.16)';
+      g.shadowBlur = 3 * s;
+      g.fillStyle = 'rgba(235, 244, 255, 0.24)';
+      g.fill();
+
+      // Glossy reflection highlight along top & bottom edges
+      g.save();
+      g.clip();
+      g.shadowColor = 'transparent';
+      g.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      g.fillRect(-10, -halfW + 2 * s, len + 20, 3 * s);
+      g.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      g.fillRect(-10, halfW - 4 * s, len + 20, 2 * s);
+      g.restore();
+
+      traceTapePath();
+      g.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+      g.lineWidth = 0.9 * s;
+      g.stroke();
+    }
+
+    g.restore();
+    renderMain();
+    statusMsg.textContent = kind === 'masking_tape' ? '종이 테이프를 붙였습니다.' : '투명 테이프를 붙였습니다.';
+  }
+
+  // --- Core Algorithm 5: Single Punch Hole ---
+  function applyPunch(pt) {
+    pushHistory();
+    const s = Number(attachScaleRange.value);
+    const g = workCanvas.getContext('2d');
+    g.save();
+    g.beginPath();
+    g.arc(pt.x, pt.y, 5.5 * s, 0, Math.PI * 2);
+    g.fillStyle = '#09090b';
+    g.fill();
+    g.lineWidth = 1.5 * s;
+    g.strokeStyle = 'rgba(250, 249, 246, 0.72)';
+    g.stroke();
+    g.restore();
+    renderMain();
+    statusMsg.textContent = '펀칭 구멍을 뚫었습니다.';
+  }
+
+  // Save PNG
+  saveBtn.addEventListener('click', () => {
+    renderMain();
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rendezvous-tear-${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      statusMsg.textContent = 'PNG 파일로 내보냈습니다.';
+    }, 'image/png');
+  });
+
+  // Boot with sample artwork
+  setBaseImageCanvas(createSampleArtwork());
+})();
+</script>
+</body>
+</html>
