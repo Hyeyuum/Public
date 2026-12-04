@@ -1,0 +1,1576 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>사진가의 다큐 편집 — 촬영부터 납품까지</title>
+<style>
+:root{
+  --bg:#0b0b0d; --bg2:#101013; --panel:#15151a; --panel2:#1b1b21;
+  --line:#26262e; --line2:#33333d;
+  --ink:#ecebe5; --dim:#a6a39b; --faint:#75726b;
+  --accent:#c9a35f; --accent-soft:rgba(201,163,95,.12);
+  --teal:#7fa79c; --danger:#c2694f;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  font-size:16px;line-height:1.75;letter-spacing:-.01em;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+}
+h1,h2,h3,h4{font-family:'Hahmlet','Pretendard',Georgia,serif;font-weight:600;line-height:1.35;letter-spacing:-.02em;margin:0}
+p{margin:0 0 14px}
+a{color:var(--accent)}
+strong{font-weight:600;color:#fff}
+em{font-style:normal;color:var(--accent)}
+code{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:#1d1d24;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#e6dcc6}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+
+/* ── top bar ── */
+.top{
+  position:sticky;top:0;z-index:60;height:58px;display:flex;align-items:center;gap:12px;
+  padding:0 16px;background:rgba(11,11,13,.86);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.menu{
+  display:none;width:36px;height:36px;border:1px solid var(--line2);background:var(--panel);
+  color:var(--ink);border-radius:9px;font-size:18px;line-height:1;cursor:pointer;
+}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand b{font-size:14px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.brand span{font-size:11px;color:var(--faint);letter-spacing:.02em;white-space:nowrap}
+.tp{margin-left:auto;display:flex;align-items:center;gap:9px}
+.tpbar{width:96px;height:4px;border-radius:4px;background:#22222a;overflow:hidden}
+.tpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a8834a,var(--accent));transition:width .35s ease}
+.tp span{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;min-width:32px;text-align:right}
+
+/* ── layout ── */
+.shell{display:flex;align-items:flex-start}
+.side{
+  width:302px;flex:0 0 302px;position:sticky;top:58px;height:calc(100vh - 58px);
+  display:flex;flex-direction:column;border-right:1px solid var(--line);
+  background:linear-gradient(180deg,#0d0d10,#0b0b0d);overflow:auto;
+}
+.side-head{padding:18px 20px 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+nav{padding:0 10px 10px;display:flex;flex-direction:column;gap:2px}
+.navitem{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;
+  background:transparent;border:0;border-radius:10px;padding:9px 10px;color:var(--dim);
+  font-family:inherit;font-size:13.5px;line-height:1.4;transition:background .15s,color .15s;
+}
+.navitem:hover{background:#14141a;color:var(--ink)}
+.navitem .n{
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.02em;
+  color:var(--faint);border:1px solid var(--line);border-radius:6px;
+  padding:2px 5px;min-width:26px;text-align:center;flex:0 0 auto;
+}
+.navitem .t{flex:1;min-width:0}
+.navitem .c{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.navitem.on{background:var(--accent-soft);color:#fff}
+.navitem.on .n{border-color:rgba(201,163,95,.5);color:var(--accent)}
+.navitem.done .c{color:var(--teal)}
+.side-foot{margin-top:auto;padding:16px 20px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.prog-line{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-bottom:7px}
+.prog-line b{color:var(--dim);font-variant-numeric:tabular-nums}
+.bar{height:4px;border-radius:4px;background:#22222a;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .35s ease}
+.reset{
+  margin-top:14px;width:100%;background:transparent;border:1px solid var(--line);
+  color:var(--faint);border-radius:9px;padding:8px;font-family:inherit;font-size:11.5px;cursor:pointer;
+}
+.reset:hover{border-color:var(--danger);color:var(--danger)}
+
+.doc{flex:1;min-width:0;padding:38px 44px 40px;max-width:920px;margin:0 auto}
+
+/* ── lesson ── */
+.lesson{display:none;animation:fade .28s ease}
+.lesson.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent);margin-bottom:12px;
+}
+.kicker::after{content:"";width:26px;height:1px;background:rgba(201,163,95,.45)}
+.lesson h1{font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}
+.goal{color:var(--dim);font-size:15px;margin-bottom:8px;max-width:64ch}
+.meta{font-size:11.5px;color:var(--faint);letter-spacing:.02em;padding-bottom:26px;border-bottom:1px solid var(--line);margin-bottom:26px}
+
+.lesson h2{font-size:20px;margin:38px 0 14px;padding-top:4px}
+.lesson h2 .num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);margin-right:9px;letter-spacing:0}
+.lesson h3{font-size:16px;margin:26px 0 10px;color:#fff}
+.lesson ul,.lesson ol{margin:0 0 16px;padding-left:20px}
+.lesson li{margin-bottom:7px}
+.lesson li::marker{color:var(--faint)}
+
+.lead{font-size:16.5px;color:var(--dim);border-left:2px solid var(--line2);padding-left:16px;margin-bottom:24px}
+.lead strong{color:var(--ink)}
+
+/* quote / keyline */
+.pull{
+  margin:26px 0;padding:22px 24px;border-radius:var(--r);
+  background:linear-gradient(140deg,rgba(201,163,95,.10),rgba(201,163,95,.03));
+  border:1px solid rgba(201,163,95,.25);
+}
+.pull p{font-family:'Hahmlet',serif;font-size:19px;line-height:1.6;margin:0;color:#f6f1e6}
+.pull .who{font-family:'Pretendard',sans-serif;font-size:12px;color:var(--accent);margin-top:10px;letter-spacing:.04em}
+
+/* callouts */
+.note,.warn,.good{
+  border-radius:10px;padding:14px 16px;margin:18px 0;font-size:14px;color:var(--dim);
+  border:1px solid var(--line);background:var(--panel);
+}
+.note{border-left:3px solid var(--line2)}
+.warn{border-left:3px solid var(--danger);background:rgba(194,105,79,.06)}
+.good{border-left:3px solid var(--teal);background:rgba(127,167,156,.06)}
+.note b,.warn b,.good b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px;color:var(--ink)}
+.warn b{color:var(--danger)} .good b{color:var(--teal)}
+
+/* analogy */
+details.analogy{
+  margin:20px 0;border:1px solid rgba(127,167,156,.28);border-radius:12px;
+  background:rgba(127,167,156,.05);overflow:hidden;
+}
+details.analogy summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;
+  padding:13px 16px;font-size:13.5px;color:#dfe9e5;
+}
+details.analogy summary::-webkit-details-marker{display:none}
+details.analogy summary::after{content:"+";margin-left:auto;color:var(--teal);font-size:16px;line-height:1}
+details.analogy[open] summary::after{content:"–"}
+.tag{
+  font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);
+  border:1px solid rgba(127,167,156,.4);border-radius:5px;padding:2px 6px;flex:0 0 auto;
+}
+details.analogy .body{padding:0 18px 16px;font-size:14px;color:var(--dim)}
+details.analogy .body p:last-child{margin-bottom:0}
+
+/* quiz */
+details.quiz{margin:14px 0;border:1px dashed var(--line2);border-radius:10px;padding:0 16px;background:#0e0e12}
+details.quiz summary{cursor:pointer;list-style:none;padding:13px 0;font-size:14px;color:var(--dim)}
+details.quiz summary::-webkit-details-marker{display:none}
+details.quiz summary b{color:var(--accent);font-size:11px;letter-spacing:.1em;margin-right:8px}
+details.quiz .a{padding-bottom:14px;font-size:14px;color:var(--ink);border-top:1px solid var(--line);padding-top:12px}
+
+/* table */
+.tw{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:420px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:500;background:#131318;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td strong{color:#fff}
+td:first-child{color:var(--ink)}
+
+/* steps */
+ol.steps{list-style:none;padding:0;margin:20px 0;counter-reset:s}
+ol.steps>li{
+  counter-increment:s;position:relative;padding:0 0 22px 46px;margin:0;
+  border-left:1px solid var(--line);margin-left:14px;
+}
+ol.steps>li:last-child{border-left-color:transparent;padding-bottom:0}
+ol.steps>li::before{
+  content:counter(s);position:absolute;left:-14px;top:-2px;width:28px;height:28px;
+  display:grid;place-items:center;border-radius:50%;background:var(--panel2);
+  border:1px solid var(--line2);color:var(--accent);font-size:12px;
+  font-family:'JetBrains Mono',monospace;
+}
+ol.steps .st{display:block;font-weight:600;color:#fff;margin-bottom:4px;font-size:15px}
+ol.steps p{margin:0;font-size:14px;color:var(--dim)}
+
+/* kbd */
+kbd{
+  display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11.5px;
+  background:#1e1e25;border:1px solid #3a3a45;border-bottom-width:2px;
+  border-radius:5px;padding:1px 6px;color:#f1e7d2;margin:0 1px;white-space:nowrap;
+}
+
+/* checklist */
+.ck{
+  position:relative;display:flex;align-items:flex-start;gap:11px;padding:9px 12px;margin:0 -12px;
+  border-radius:9px;cursor:pointer;font-size:14px;color:var(--dim);line-height:1.6;
+}
+.ck:hover{background:#131318}
+.ck input{position:absolute;opacity:0;width:0;height:0}
+.ck .box{
+  flex:0 0 auto;width:18px;height:18px;margin-top:2px;border-radius:5px;
+  border:1.5px solid #44444f;background:#0e0e12;position:relative;transition:.15s;
+}
+.ck .box::after{
+  content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;
+  border:2px solid #0b0b0d;border-top:0;border-left:0;transform:rotate(45deg) scale(.4);
+  opacity:0;transition:.15s;
+}
+.ck input:checked+.box{background:var(--accent);border-color:var(--accent)}
+.ck input:checked+.box::after{opacity:1;transform:rotate(45deg) scale(1)}
+.ck input:checked~.tx{color:#5f5c56;text-decoration:line-through;text-decoration-color:#3d3a35}
+.ck input:focus-visible+.box{outline:2px solid var(--accent);outline-offset:2px}
+.ck-group{margin:14px 0 22px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.ck-group>h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:8px;font-family:'Pretendard',sans-serif}
+.ck-group .ck{margin:0 -4px}
+.ck-group .ck:hover{background:#17171d}
+
+.practice{
+  margin:30px 0;padding:20px;border:1px solid rgba(201,163,95,.3);border-radius:var(--r);
+  background:linear-gradient(180deg,rgba(201,163,95,.07),rgba(201,163,95,.02));
+}
+.practice>h3{margin:0 0 6px;font-family:'Hahmlet',serif;font-size:17px;color:var(--accent)}
+.practice>p{font-size:13px;color:var(--dim);margin-bottom:12px}
+
+/* figure */
+figure{margin:24px 0}
+.fig{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:#0e0e12}
+figcaption{font-size:11.5px;color:var(--faint);margin-top:8px;text-align:center}
+
+/* summary card */
+.card{
+  margin:26px 0;padding:18px 20px;border-radius:12px;background:var(--panel);
+  border:1px solid var(--line);
+}
+.card h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;font-family:'Pretendard',sans-serif}
+.card ol{margin:0;padding-left:20px;font-size:14px;color:var(--dim)}
+.card ol li{margin-bottom:6px}
+.card ol li::marker{color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px}
+
+pre{
+  margin:18px 0;padding:16px 18px;border-radius:12px;background:#0e0e12;border:1px solid var(--line);
+  overflow-x:auto;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.8;color:#bdb8ad;
+}
+pre b{color:var(--accent);font-weight:400}
+
+/* pager */
+.pager{
+  position:fixed;left:0;right:0;bottom:0;z-index:55;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,rgba(11,11,13,.98) 55%,rgba(11,11,13,.0));
+}
+.pager button{
+  background:var(--panel);border:1px solid var(--line2);color:var(--dim);
+  font-family:inherit;font-size:13px;padding:9px 16px;border-radius:10px;cursor:pointer;
+  max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.pager button:disabled{opacity:.32;cursor:default}
+.pager button:not(:disabled):hover{border-color:var(--accent);color:var(--ink)}
+
+/* scrim */
+.scrim{display:none;position:fixed;inset:58px 0 0;background:rgba(0,0,0,.55);z-index:50}
+
+@media (max-width:980px){
+  .menu{display:block}
+  .side{
+    position:fixed;top:58px;left:0;bottom:0;height:auto;z-index:52;
+    transform:translateX(-102%);transition:transform .25s ease;
+    box-shadow:24px 0 60px rgba(0,0,0,.5);width:286px;flex-basis:286px;
+  }
+  .side.open{transform:none}
+  .scrim.on{display:block}
+  .doc{padding:26px 20px 40px}
+  .lesson h1{font-size:25px}
+  .tpbar{width:62px}
+}
+@media (max-width:520px){
+  body{font-size:15.5px}
+  .doc{padding:22px 17px 30px}
+  .brand span{display:none}
+  table{font-size:12.5px}
+  th,td{padding:9px 11px}
+  .pager button{font-size:12px;padding:9px 12px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button class="menu" id="menuBtn" aria-label="목차 열기">☰</button>
+  <div class="brand">
+    <b>사진가의 다큐 편집</b>
+    <span>촬영 · 프리미어 · 납품</span>
+  </div>
+  <div class="tp"><div class="tpbar"><i id="tpFill"></i></div><span id="tpNum">0%</span></div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="shell">
+  <aside class="side" id="side">
+    <div class="side-head">강의 목차</div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <div class="prog-line"><span>전체 진행률</span><b id="sidePct">0%</b></div>
+      <div class="bar"><i id="sideFill"></i></div>
+      <button class="reset" id="resetBtn">체크 기록 지우기</button>
+    </div>
+  </aside>
+
+  <main class="doc" id="doc">
+
+  <!-- ══════════ 0 ══════════ -->
+  <section class="lesson" id="l0" data-num="00" data-short="시작 — 가장 많이 막히는 질문">
+    <div class="kicker">들어가며</div>
+    <h1>영상과 소리를 합쳐서 내보낸 다음 편집하나요?</h1>
+    <p class="goal">아닙니다. 그렇게 하지 않습니다. 이 한 가지를 먼저 정리하고 시작합니다.</p>
+    <div class="meta">읽는 데 5분 · 이 답이 3강 전체의 결론입니다</div>
+
+    <div class="pull">
+      <p>“영상 원본과 Zoom F2 소리를 각각 타임라인에 올려서 <em>싱크만 맞추고</em>, 그 상태로 컷 편집을 합니다. 중간에 합친 파일은 만들지 않습니다.”</p>
+      <div class="who">중간 렌더링 없는 비파괴 편집</div>
+    </div>
+
+    <h2><span class="num">0.1</span>사진으로 바꿔 말하면</h2>
+    <p><strong>잘못된 방식</strong>은 RAW 두 장을 포토샵에서 한 장으로 합쳐 JPG로 저장한 다음, 그 JPG를 다시 열어 보정하는 것입니다. 한 번 합치는 순간 원본으로 돌아갈 수 없고, 화질은 한 깎이고, 시간과 용량은 두 배가 됩니다.</p>
+    <p><strong>프리미어 방식</strong>은 RAW 두 장을 레이어로 겹쳐 놓고 그 위에서 계속 작업하는 것입니다. 언제든 레이어를 끄고 켜고, 순서를 바꾸고, 원본으로 돌아갈 수 있습니다.</p>
+    <p>프리미어가 저장하는 <code>.prproj</code> 파일에는 영상 데이터가 들어 있지 않습니다. 들어 있는 것은 <strong>“어느 파일의 몇 초부터 몇 초를, 어떤 순서로 놓겠다”는 지시서</strong>뿐입니다. 라이트룸의 카탈로그(<code>.lrcat</code>)가 사진 원본을 가리키는 것과 똑같은 구조입니다.</p>
+
+    <details class="analogy">
+      <summary><span class="tag">사진 vs 영상</span>프로젝트 파일은 카탈로그다</summary>
+      <div class="body">
+        <p>라이트룸 카탈로그를 다른 컴퓨터로 옮기면 미리보기가 깨집니다. 사진은 그 자리에 있는데 카탈로그가 가리키는 경로가 달라졌기 때문입니다. 프리미어도 똑같습니다. <strong>원본 폴더를 옮기거나 이름을 바꾸면 프로젝트가 “미디어 오프라인”이 되어 열리지 않습니다.</strong></p>
+        <p>그래서 2강에서 폴더 구조를 먼저 잡습니다. 원본과 프로젝트를 한 덩어리로 묶어 두면, 나중에 통째로 옮겨도 다시 연결하기 쉽습니다.</p>
+      </div>
+    </details>
+
+    <h2><span class="num">0.2</span>이 다섯 줄이 전부입니다</h2>
+    <div class="card">
+      <h4>1차 인터뷰 싱크 — 외울 것</h4>
+      <ol>
+        <li>V1에 영상, A1에 카메라 소리, A2에 Zoom F2</li>
+        <li>영상과 F2를 함께 선택 → 우클릭 → <strong>동기화(파형)</strong></li>
+        <li>A1(카메라 소리) <strong>사용 안 함</strong></li>
+        <li>V1 + A2 선택 → <kbd>Ctrl</kbd>+<kbd>L</kbd> 링크</li>
+        <li>A2 이름 붙이고 <kbd>G</kbd>로 게인</li>
+      </ol>
+    </div>
+
+    <h2><span class="num">0.3</span>지금 가지고 있는 재료</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>재료</th><th>내용</th><th>이 강의에서의 역할</th></tr></thead>
+        <tbody>
+          <tr><td>1차 파일럿</td><td>어머님, 아버님 개별 인터뷰</td><td>방법 A(1인 싱크) 연습, 인서트 소스</td></tr>
+          <tr><td>2차 파일럿</td><td>어머님·아버님·두 분 함께</td><td>최종 편집의 뼈대, 교차 편집 연습</td></tr>
+          <tr><td>Zoom F2</td><td>32bit float 라발리에 녹음</td><td>인터뷰 목소리의 본체</td></tr>
+          <tr><td>B-roll</td><td>현장 보조 화면</td><td>점프컷 가리기, 호흡 만들기</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>파일 이름은 아직 제각각일 수 있습니다. 2강에서 정리하고, 이 강의에서는 예시로 <code>1차_어머님_인터뷰.mp4</code>, <code>1차_어머님_F2.WAV</code>처럼 부릅니다. 실제 이름은 그대로 대입하면 됩니다.</p>
+
+    <h2><span class="num">0.4</span>어떻게 쓰면 되는가</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>주</th><th>하는 일</th><th>결과물</th></tr></thead>
+        <tbody>
+          <tr><td>1주</td><td>1강·2강 읽고, 30분 테스트 촬영 1회</td><td>정리된 폴더, 새 프로젝트</td></tr>
+          <tr><td>2주</td><td>3강 — 1차 두 편 + 2차 두 분 싱크</td><td>시퀀스 3개</td></tr>
+          <tr><td>3주</td><td>4강 — 어머님 편 3분 컷</td><td>3분 영상 <code>_v2</code></td></tr>
+          <tr><td>4주</td><td>5강·6강 — 오디오·자막·색 → 내보내기</td><td>납품 mp4 + srt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>읽는 순서</b>
+      처음 한 번은 0강부터 6강까지 그대로 읽으십시오. 그다음부터는 부록의 체크리스트만 옆에 두고 실제 작업합니다. 이 분야는 읽는 것과 하는 것의 차이가 특히 큽니다.
+    </div>
+
+    <div class="practice">
+      <h3>시작 전 준비</h3>
+      <p>아래 세 가지만 확인하고 1강으로 넘어가십시오.</p>
+      <label class="ck"><input type="checkbox" data-ck="p0-1"><span class="box"></span><span class="tx">1차·2차 파일럿 영상과 Zoom F2 WAV, B-roll 파일이 한 곳에 모여 있다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p0-2"><span class="box"></span><span class="tx">프리미어 프로가 설치된 PC와, 편집할 외장하드(또는 넉넉한 저장 공간)가 준비됐다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p0-3"><span class="box"></span><span class="tx">강의안 PDF/MD를 인쇄하거나 옆 화면에 띄워 두었다</span></label>
+    </div>
+  </section>
+
+  <!-- ══════════ 1 ══════════ -->
+  <section class="lesson" id="l1" data-num="01" data-short="촬영 기초 — 셔터·WB·구도·F2">
+    <div class="kicker">1강 · 촬영</div>
+    <h1>사진가 시선으로 이해하는 영상 촬영 기초</h1>
+    <p class="goal">카메라 설정 세 가지(프레임레이트·셔터·화이트밸런스)를 “왜 그 값이어야 하는지” 이해하고, 인터뷰 한 편을 흔들림 없이 찍어냅니다.</p>
+    <div class="meta">예상 40분 · 실습 1회(3분 인터뷰 + B-roll 5개)</div>
+
+    <p class="lead">사진과 가장 크게 갈리는 지점은 <strong>셔터</strong>입니다. 사진에서 좋은 습관이 영상에서는 나쁜 결과를 만듭니다. 여기만 넘기면 나머지는 사진 감각으로 됩니다.</p>
+
+    <h2><span class="num">1.1</span>영상은 ‘초당 사진’이다</h2>
+    <p>영상은 1초에 24장, 30장, 60장의 정지 사진을 연속으로 넘기는 것입니다. 사진가에게 이것만 이해되면 나머지는 대부분 연결됩니다.</p>
+    <ul>
+      <li><strong>한 프레임</strong> = 사진 한 장</li>
+      <li><strong>컷</strong> = 사진 두 장 사이를 자르는 것</li>
+      <li><strong>프레임레이트(fps)</strong> = 1초에 몇 장을 넘길지</li>
+    </ul>
+    <div class="tw">
+      <table>
+        <thead><tr><th>프레임레이트</th><th>느낌</th><th>용도</th></tr></thead>
+        <tbody>
+          <tr><td><strong>23.976 / 24p</strong></td><td>영화적, 부드럽고 약간 느림</td><td>인터뷰 다큐 — <strong>기본값으로 권장</strong></td></tr>
+          <tr><td>25p</td><td>유럽 방송 기준</td><td>국내에서는 거의 쓰지 않음</td></tr>
+          <tr><td><strong>29.97 / 30p</strong></td><td>뉴스·방송적, 또렷하고 현실적</td><td>행사 스케치, 기관 홍보</td></tr>
+          <tr><td><strong>59.94 / 60p</strong></td><td>매우 매끄러움</td><td>B-roll·슬로모션 재료</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>23.976과 24는 같은 값입니다. 29.97과 30도 같습니다. 카메라 메뉴 표기가 다를 뿐이니 신경 쓰지 않아도 되지만, <strong>한 프로젝트 안에서는 반드시 하나로 통일</strong>하십시오. 24p로 찍은 클립과 30p로 찍은 클립을 한 타임라인에 섞으면, 프리미어가 실시간으로 변환하느라 버벅이고 움직임이 미세하게 끊깁니다.</p>
+    <div class="good">
+      <b>결정</b>
+      파일럿과 앞으로의 인물 기록영상은 <strong>24p</strong>. 행사 스케치는 30p. 슬로모션용 B-roll만 60p로 찍어 24p 시퀀스에서 40%로 늘립니다.
+    </div>
+
+    <h2><span class="num">1.2</span>180도 셔터 법칙</h2>
+    <p>사진에서는 흔들림을 막으려고 셔터를 최대한 빠르게 잡습니다. 영상에서 1/500, 1/1000을 쓰면 <strong>재생했을 때 스톱모션처럼 끊겨 보입니다.</strong> 프레임이 또렷할수록 오히려 어색해집니다.</p>
+    <p>필름 카메라의 회전 셔터는 원판의 절반(180도)이 열려 있었습니다. 원판이 한 바퀴 도는 시간이 1프레임이므로, 노출 시간은 프레임 시간의 절반이 됩니다.</p>
+    <pre>노출 시간 = 1 ÷ (<b>프레임레이트</b> × 2)
+
+24fps → 1/48 → 카메라에 <b>1/50</b>
+30fps → 1/60 → <b>1/60</b>
+60fps → 1/120 → <b>1/125</b></pre>
+    <p>이 값에서 각 프레임에는 자연스러운 모션블러가 살짝 들어갑니다. 그 미세한 번짐이 다음 프레임과 이어지면서 움직임이 매끄럽게 보입니다. 1/1000이면 프레임마다 피사체가 칼같이 멈춰 있어서 넘길 때 위치가 툭툭 튑니다. 이 현상을 <strong>저더(Judder)</strong>라고 합니다.</p>
+
+    <details class="analogy">
+      <summary><span class="tag">사진 vs 영상</span>1/1000은 연사 사진, 1/50은 장노출</summary>
+      <div class="body">
+        <p>1/1000로 찍은 영상은 <strong>연사로 찍은 정지 사진을 넘기는 것</strong>과 같습니다. 1/50로 찍은 영상은 <strong>장노출로 살짝 흐른 사진</strong>을 넘기는 것과 같습니다.</p>
+        <p>사진 한 장만 보면 1/1000이 더 선명합니다. 그러나 1초에 24장을 이어 보면, 후자가 사람 눈이 기대하는 움직임입니다. <strong>영상의 선명도는 한 프레임이 아니라 “프레임 사이의 연결”에서 나옵니다.</strong></p>
+      </div>
+    </details>
+
+    <h3>그래서 ND 필터가 필수가 된다</h3>
+    <p>셔터를 1/50에 고정하면 밝기는 <strong>조리개와 ISO로만</strong> 조절해야 합니다. 맑은 날 f/16, ISO 100이면 이미 밝고, 더 조이면 회절로 화질이 떨어집니다. 이때 빛을 줄이는 것이 ND입니다.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>상황</th><th>예시 설정</th><th>필요한 ND</th></tr></thead>
+        <tbody>
+          <tr><td>맑은 날 야외, 얕은 심도</td><td>ISO 100 · f/2.8 · 1/50</td><td><strong>ND 64 (6스톱)</strong> 전후</td></tr>
+          <tr><td>흐린 날 · 그늘</td><td>ISO 100 · f/4 · 1/50</td><td>ND 8~16 (3~4스톱)</td></tr>
+          <tr><td>실내 창가</td><td>ISO 400 · f/2.8 · 1/50</td><td>대개 불필요</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>가변 ND(VND) 하나가 현장에서 가장 편합니다. 다만 저가형 X자형 VND는 색이 갈라지거나 해상도가 떨어질 수 있으니, 4×4 홀더에 <strong>ND 0.6 / 0.9 / 1.2</strong>를 준비하는 편이 결과가 좋습니다.</p>
+
+    <div class="warn">
+      <b>한국의 함정 — 실내 형광등</b>
+      국내 전원은 60Hz입니다. 형광등·LED 아래에서 <strong>1/50</strong>은 조명 깜빡임과 어긋나 화면이 미세하게 명멸할 수 있습니다. 실내에서는 <strong>1/60</strong>이 안전합니다(60Hz의 배수). 모션블러 차이는 눈에 띄지 않습니다.
+    </div>
+
+    <h2><span class="num">1.3</span>픽처 프로파일 — JPG로 찍을까, RAW로 찍을까</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>프로파일</th><th>성격</th><th>사진 비유</th><th>판단</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Standard / 표준</strong></td><td>카메라가 대비·채도를 어느 정도 완성</td><td>JPG</td><td><strong>지금의 기본</strong></td></tr>
+          <tr><td>Neutral / Portrait</td><td>담백한 계조</td><td>저채도 JPG</td><td>인물 피부톤에 좋음</td></tr>
+          <tr><td>S-Log3 · C-Log3 · V-Log</td><td>계조를 넓게 눌러 기록</td><td>RAW</td><td>10bit 4:2:2일 때만</td></tr>
+          <tr><td>HLG</td><td>HDR TV 기준</td><td>RAW에 가까움</td><td>일반 납품엔 불필요</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>파일럿과 현장 안정성을 기준으로 지금은 Standard를 쓰십시오.</strong> 이유는 세 가지입니다.</p>
+    <ol>
+      <li><strong>8bit 카메라에서 Log는 오히려 손해입니다.</strong> 넓은 계조를 8bit에 억지로 눌러 담아 하늘 같은 완만한 그라데이션에서 계단현상(밴딩)이 생기고, 어두운 곳을 끌어올리면 노이즈가 드러납니다. 사진의 14bit RAW와 같은 여유가 없습니다.</li>
+      <li><strong>Log는 후반 작업이 필수입니다.</strong> 변환 LUT를 걸고 색을 다시 세워야 제 색이 나옵니다. 편집이 처음인 단계에서 색 문제까지 떠안을 이유가 없습니다.</li>
+      <li><strong>납품 일정이 있습니다.</strong> 표준 프로파일은 카메라에서 나온 색이 곧 결과물의 출발점이라 짧은 시간에 안정적인 결과가 나옵니다.</li>
+    </ol>
+    <div class="note">
+      <b>노출 확인 도구 — 사진과 동일</b>
+      <strong>히스토그램</strong>(오른쪽 벽에 닿으면 하이라이트 사망) · <strong>제브라 95%</strong>(얼굴에 줄무늬가 뜨지 않게) · <strong>파형</strong>(가장 정확). 영상은 사진보다 하이라이트 복구가 훨씬 어렵습니다. <strong>촬영에서 맞추고, 보정은 최소로.</strong>
+    </div>
+
+    <h2><span class="num">1.4</span>화이트밸런스는 반드시 고정한다</h2>
+    <p><strong>자동 화이트밸런스는 영상에서 쓰지 마십시오.</strong> 사진에서는 프레임마다 따로 보정하면 그만이지만, 영상에서는 한 번의 촬영 안에서 색이 조금씩 바뀌면 <strong>컷마다 색이 튀어</strong> 후보정으로 맞출 수 없는 상태가 됩니다. 인터뷰 도중 카메라가 배경의 흰 벽과 얼굴을 오가며 WB를 다시 계산하면, 컷을 이어 붙일 때 색온도가 훌쩍 뛰어 보입니다.</p>
+    <ol class="steps">
+      <li><span class="st">조명을 모두 켠 상태에서</span><p>인물이 앉을 자리에 회색카드나 흰 A4를 대고 커스텀 WB를 잡습니다.</p></li>
+      <li><span class="st">또는 Kelvin을 직접 지정</span><p>텅스텐 실내등 3200K · 주광 5600K · 흐린 날 6500K.</p></li>
+      <li><span class="st">그 인터뷰가 끝날 때까지 절대 바꾸지 않는다</span><p>두 분을 번갈아 찍어도 조명이 같으면 같은 값을 유지합니다. 그래야 나중에 컷을 섞어도 피부톤이 붙습니다.</p></li>
+    </ol>
+    <details class="analogy">
+      <summary><span class="tag">사진 vs 영상</span>사진 200장의 WB를 한 번에 맞추는 일</summary>
+      <div class="body">
+        <p>촬영에서 값을 고정해 두면 후보정에서 슬라이더 하나만 건드리면 됩니다. 자동으로 두면 사진 200장을 한 장씩 보며 맞추는 일이 됩니다. <strong>영상은 그 200장이 한 덩어리로 움직이기 때문에, 중간에 하나만 어긋나도 눈에 띕니다.</strong></p>
+      </div>
+    </details>
+
+    <h2><span class="num">1.5</span>인터뷰 구도 — 사진 실력이 그대로 쓰이는 곳</h2>
+    <figure>
+      <svg class="fig" viewBox="0 0 640 330" role="img" aria-label="인터뷰 프레이밍 도해">
+        <rect x="60" y="30" width="520" height="270" rx="4" fill="none" stroke="#3a3a45" stroke-width="1.5"/>
+        <!-- thirds -->
+        <line x1="233" y1="30" x2="233" y2="300" stroke="#22222a"/>
+        <line x1="406" y1="30" x2="406" y2="300" stroke="#22222a"/>
+        <line x1="60" y1="120" x2="580" y2="120" stroke="#22222a"/>
+        <line x1="60" y1="210" x2="580" y2="210" stroke="#22222a"/>
+        <!-- head -->
+        <circle cx="300" cy="132" r="34" fill="#c9a35f" opacity="0.18" stroke="#c9a35f" stroke-width="1.5"/>
+        <path d="M300 166 L300 250 M300 190 L262 216 M300 190 L338 216 M300 250 L276 296 M300 250 L324 296"
+              fill="none" stroke="#c9a35f" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+        <!-- headroom -->
+        <line x1="300" y1="34" x2="300" y2="94" stroke="#7fa79c" stroke-width="1.2" stroke-dasharray="3 4"/>
+        <text x="308" y="70" fill="#7fa79c" font-size="12" font-family="sans-serif">헤드룸 — 최소</text>
+        <!-- lookroom -->
+        <line x1="340" y1="132" x2="560" y2="132" stroke="#7fa79c" stroke-width="1.2" stroke-dasharray="3 4"/>
+        <text x="404" y="122" fill="#7fa79c" font-size="12" font-family="sans-serif">리드룸 — 시선 방향</text>
+        <!-- eye level -->
+        <line x1="20" y1="132" x2="60" y2="132" stroke="#a6a39b" stroke-width="1.2"/>
+        <text x="20" y="118" fill="#a6a39b" font-size="11" font-family="sans-serif">눈높이</text>
+        <text x="60" y="322" fill="#75726b" font-size="12" font-family="sans-serif">미디엄 클로즈업 · 가슴 위</text>
+      </svg>
+      <figcaption>정수리 위 여백은 거의 없이. 시선이 향하는 쪽에 여백을 둡니다.</figcaption>
+    </figure>
+    <ul>
+      <li><strong>아이레벨</strong> — 카메라를 인물의 눈높이에. 위에서 내려 찍으면 연민·권위, 아래에서 올려 찍으면 위압이 생깁니다. 앉은 어르신을 서서 찍으면 무조건 내려다보게 되니, 의자를 낮추거나 카메라를 내리십시오.</li>
+      <li><strong>헤드룸</strong> — 정수리 위 여백은 거의 없이. 머리 위로 천장이 크게 보이면 인물이 작아 보이고 답답합니다.</li>
+      <li><strong>리드룸</strong> — 오른쪽을 보고 있으면 오른쪽에 여백. 시선이 벽에 부딪히면 갑갑합니다.</li>
+      <li><strong>미디엄 클로즈업(가슴 위)</strong>이 인터뷰의 기본. 여기에 손·취미 물건·집안 디테일을 타이트하게 담은 인서트를 함께 찍어 둡니다.</li>
+    </ul>
+
+    <h3>30도 법칙 — 컷이 튀지 않게 하는 최소 조건</h3>
+    <p>같은 인물을 이어 붙일 때 <strong>화각이나 앵글이 30도 이상 달라야</strong> 자연스럽습니다. 같은 자리에서 조금만 당겨 찍은 두 컷을 붙이면 인물이 갑자기 튀어 오르는 <strong>점프컷</strong>이 됩니다. 어쩔 수 없이 같은 앵글이면 4강에서 B-roll로 덮습니다.</p>
+
+    <h3>180도 축 법칙 — 두 분을 함께 찍을 때</h3>
+    <p>셔터의 180도와 다른 개념입니다. 두 사람 사이에 가상의 선(축)을 긋고, <strong>카메라가 그 선의 한쪽에만</strong> 머무는 규칙입니다.</p>
+    <pre>어머님 ●──────────● 아버님
+              (축)
+
+   카메라 위치는 이 선의 <b>위쪽에만</b>
+   아래쪽으로 넘어가면 두 사람의
+   좌우 위치가 뒤집혀 보인다</pre>
+    <p>2차 파일럿처럼 두 분이 나란히 앉은 경우, 촬영 내내 축의 같은 쪽에 있으면 편집에서 두 사람을 번갈아 보여줘도 시선이 엇갈리지 않습니다. 중간에 반대편으로 넘어가 찍으면, 그 컷을 넣는 순간 두 사람이 자리를 바꾼 것처럼 보입니다.</p>
+    <div class="good">
+      <b>두 분 함께 촬영 구성</b>
+      투샷(와이드, 안전용) → 어머님 미디엄 → 아버님 미디엄 → 손·웃는 얼굴 타이트 인서트. 이렇게 찍어 두면 4강에서 교차 편집이 바로 됩니다.
+    </div>
+
+    <h3>배경</h3>
+    <p>사는모양의 기록은 “한 사람이 살아온 모양”을 담는 일입니다. 배경은 인물을 설명하는 두 번째 목소리입니다.</p>
+    <ul>
+      <li>그분이 실제로 쓰는 물건, 손때 묻은 도구, 오래된 사진, 창가의 화분을 프레임 안에 두십시오.</li>
+      <li><strong>정리되지 않은 생활용품, 빨래, 약통, 달력의 개인정보</strong>는 피하거나 치우십시오.</li>
+      <li>창문을 등지면 역광으로 얼굴이 어두워집니다. 창문은 <strong>측면 45도</strong>가 이상적입니다.</li>
+      <li>텅스텐과 창문 주광이 섞이면 얼굴 한쪽만 노래집니다. 한쪽 광원을 끄거나 커튼으로 부드럽게 만드십시오.</li>
+    </ul>
+
+    <h2><span class="num">1.6</span>B-roll — 사진가가 압도적으로 유리한 부분</h2>
+    <p>B-roll은 인터뷰 화면 사이에 끼워 넣는 보조 화면입니다. 사진을 잘 찍는 사람은 B-roll도 잘 찍습니다. <strong>멈추지 않는 습관</strong> 하나만 고치면 됩니다.</p>
+    <ol class="steps">
+      <li><span class="st">5초 이상, 가능하면 10초</span><p>편집에서는 앞뒤를 잘라내고 중간만 씁니다. 3초짜리 클립은 쓸 수 있는 부분이 1초도 안 됩니다. “하나 찍고 10초 세고 멈춘다”를 몸에 익히십시오.</p></li>
+      <li><span class="st">와이드 · 미디엄 · 타이트 3종 세트</span><p>와이드(공간과 관계: 마당, 방 전체) · 미디엄(행동: 물을 따르는 손, 밭을 걷는 모습) · 타이트(디테일: 주름진 손, 오래된 사진, 찻잔의 김).</p></li>
+      <li><span class="st">고정하고 3초는 가만히</span><p>삼각대로 고정하고, 움직임이 필요하면 아주 천천히. 시작과 끝에 3초씩 정지 구간을 두면 컷에서 안전합니다.</p></li>
+    </ol>
+    <details class="analogy">
+      <summary><span class="tag">사진 vs 영상</span>찰나를 찍는 사람이 시간을 찍어야 할 때</summary>
+      <div class="body">
+        <p>사진은 “찰나”를 잡지만, 영상은 <strong>“그 찰나가 이어지는 시간”</strong>을 찍습니다. 셔터를 누르고 싶은 순간에도 계속 돌리고 있어야 합니다.</p>
+        <p>프레임을 예쁘게 잡고 <strong>그대로 10초 서 있는 것</strong>이 가장 좋은 B-roll이 되는 경우가 많습니다. 사진처럼 계속 구도를 바꾸지 마십시오. 그리고 인터뷰 중에 B-roll을 찍으면 말소리가 섞이니, <strong>인터뷰가 끝난 뒤 따로</strong> 찍습니다.</p>
+      </div>
+    </details>
+
+    <h2><span class="num">1.7</span>Zoom F2 실전 운용</h2>
+    <p>Zoom F2는 <strong>32bit float</strong>로 녹음하는 라발리에 일체형 녹음기입니다. 이 한 가지 특성이 촬영 방식을 바꿔 놓습니다.</p>
+
+    <h3>32bit float가 클리핑을 막는 원리</h3>
+    <p>일반 녹음(16/24bit)은 소리가 정해진 최대치(0dBFS)를 넘으면 그 부분이 잘려 나갑니다. 찢어진 소리는 복구가 안 됩니다. 그래서 녹음 전에 레벨을 맞춰야 하고, 인터뷰 도중 목소리가 커지면 레벨을 내려야 합니다. 그런데 인터뷰 중에 녹음기를 만질 수는 없습니다.</p>
+    <p>32bit float는 <strong>저감도·고감도 두 개의 변환기로 동시에 받아</strong> 넓은 범위를 담습니다. 그래서</p>
+    <ul>
+      <li><strong>레벨을 미리 맞출 필요가 없습니다.</strong> 작게 녹음돼도 후보정에서 올리면 원음이 살아납니다.</li>
+      <li><strong>큰 소리에서 디지털 클리핑이 나지 않습니다.</strong> 웃음, 기침, 문 닫는 소리가 터져도 찢어지지 않습니다.</li>
+      <li>대신 <strong>파형이 작게 보입니다.</strong> 프리미어에서 “소리가 너무 작다”고 느껴지는 것이 정상이고, 게인으로 올리면 됩니다.</li>
+    </ul>
+    <div class="warn">
+      <b>만능은 아니다</b>
+      32bit float는 <strong>변환기 단계의 클리핑</strong>을 막는 기술입니다. 마이크 캡슐에 너무 큰 소리가 물리적으로 들어가면(확성기 앞, 밴드 연주) 캡슐 자체가 찌그러집니다. 그리고 너무 작게 녹음하면 주변 잡음까지 같이 커집니다. <strong>마이크 위치가 여전히 품질의 90%입니다.</strong>
+    </div>
+
+    <h3>라발리에 위치</h3>
+    <pre>        턱
+         │   ← 20cm 전후
+    ┌────┴────┐
+    │ 쇄골 아래 │  ← 클립 고정
+    │  명치 위  │
+    └─────────┘</pre>
+    <ul>
+      <li><strong>쇄골 아래 10~15cm, 턱에서 20cm 전후.</strong> 너무 높으면 숨소리와 턱 부딪히는 소리, 너무 낮으면 가슴 울림이 먹먹하게 들어갑니다.</li>
+      <li><strong>옷깃 안쪽</strong>에 클립을 고정하고 케이블은 옷 안으로 넣어 흘러내리지 않게.</li>
+      <li><strong>옷 스치는 소리</strong>가 최대 적입니다. 윈드스크린(폼)을 끼우고 마이크와 옷감 사이를 살짝 띄우십시오. 목걸이·단추·지퍼 근처는 피합니다.</li>
+      <li>얇은 옷은 옷감 통과 소리가 심합니다. 한 겹 두꺼운 옷을 입히거나 옷깃 아래 피부에 직접 붙이십시오.</li>
+      <li><strong>촬영 전 30초 테스트 녹음</strong>을 하고 헤드폰으로 반드시 들어보십시오. HOLD 스위치도 확인합니다.</li>
+    </ul>
+
+    <h3>박수 한 번(슬레이트)이 필요한 이유</h3>
+    <p>촬영을 시작할 때 <strong>카메라 앞에서 손뼉을 한 번</strong> 치십시오. 세 가지 일을 합니다.</p>
+    <ol>
+      <li>파형에 날카로운 스파이크가 생겨 <strong>자동 싱크가 정확</strong>해집니다.</li>
+      <li>자동 싱크가 실패해도 <strong>눈으로 맞출 기준점</strong>이 생깁니다.</li>
+      <li>나중에 “이 테이크가 어디서 시작했는지” 표시가 됩니다.</li>
+    </ol>
+    <p>중요한 것은 <strong>카메라 마이크와 F2 양쪽에 동시에</strong> 찍혀야 한다는 점입니다. 카메라 내장 마이크를 끄면 기준점이 사라지니, <strong>카메라 오디오는 그대로 녹음</strong>해 두고 편집에서 끄십시오.</p>
+
+    <h2><span class="num">1.8</span>1강 정리 — 촬영 설정 카드</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>항목</th><th>값</th><th>이유</th></tr></thead>
+        <tbody>
+          <tr><td>프레임레이트</td><td><strong>24p</strong></td><td>인터뷰 다큐의 기본 결</td></tr>
+          <tr><td>셔터</td><td><strong>1/50</strong> (실내 형광등 1/60)</td><td>180도 법칙, 자연스러운 모션</td></tr>
+          <tr><td>조리개</td><td>f/2.8~4</td><td>심도로 인물 분리</td></tr>
+          <tr><td>ISO</td><td>최저 고정, 필요시 400~800</td><td>노이즈 억제</td></tr>
+          <tr><td>ND</td><td>야외 3~6스톱</td><td>1/50 유지</td></tr>
+          <tr><td>프로파일</td><td>Standard / Neutral</td><td>안정적 색, 후보정 부담 최소</td></tr>
+          <tr><td>화이트밸런스</td><td>수동 고정</td><td>컷 간 색 튐 방지</td></tr>
+          <tr><td>오디오</td><td>F2 32bit float · 쇄골 아래 · 박수 1회</td><td>후보정 여유, 정확한 싱크</td></tr>
+          <tr><td>B-roll</td><td>10초 이상 · 와이드/미디엄/타이트</td><td>편집 재료 확보</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="practice">
+      <h3>1강 실습 — 3분 인터뷰 1회</h3>
+      <p>집에서 실제로 한 번 돌려 보십시오. 결과물이 아니라 <strong>손에 붙는 것</strong>이 목적입니다.</p>
+      <label class="ck"><input type="checkbox" data-ck="p1-1"><span class="box"></span><span class="tx">카메라 메뉴에서 24p · 1/50 · 수동 WB · Standard를 고정했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p1-2"><span class="box"></span><span class="tx">거실에서 가족을 앉히고 3분 인터뷰를 찍었다 (시작에 박수 1회)</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p1-3"><span class="box"></span><span class="tx">F2를 쇄골 아래에 달고 같은 인터뷰를 녹음했고, 30초 테스트 청취를 했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p1-4"><span class="box"></span><span class="tx">같은 자리에서 B-roll을 10초씩 5개 찍었다 (와이드 1 · 미디엄 2 · 타이트 2)</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p1-5"><span class="box"></span><span class="tx">파일을 PC로 옮겨 카메라 소리와 F2 소리를 각각 들어 비교했다</span></label>
+    </div>
+
+    <details class="quiz">
+      <summary><b>확인</b>맑은 날 야외에서 f/2.8, ISO 100, 1/50으로 찍고 싶다. 무엇이 필요한가?</summary>
+      <div class="a">ND 필터 6스톱 전후. 셔터를 1/50에 고정하면 밝기는 조리개·ISO로만 조절해야 하는데, f/2.8에서는 빛이 너무 많습니다. 셔터를 올리는 대신 ND로 빛을 깎아야 모션블러가 유지됩니다.</div>
+    </details>
+  </section>
+
+  <!-- ══════════ 2 ══════════ -->
+  <section class="lesson" id="l2" data-num="02" data-short="파일 정리 &amp; 프로젝트 세팅">
+    <div class="kicker">2강 · 준비</div>
+    <h1>편집 전 파일 정리 &amp; 프리미어 프로젝트 세팅</h1>
+    <p class="goal">원본을 잃지 않고, 나중에 폴더를 옮겨도 깨지지 않는 작업 환경을 만듭니다. 이 단계를 건너뛰면 3강 이후에 반드시 한 번 되돌아와야 합니다.</p>
+    <div class="meta">예상 40분 · 실습 1회(폴더 + 프로젝트 + 시퀀스)</div>
+
+    <h2><span class="num">2.1</span>비파괴 편집 — 프리미어가 저장하는 것</h2>
+    <p><code>.prproj</code>에는 영상 데이터가 들어 있지 않습니다. 들어 있는 것은 <strong>경로, 타임라인 위치, 효과 설정, 자막·마커</strong>뿐입니다. 즉 지시서입니다.</p>
+    <ul>
+      <li>원본 파일은 절대 잘리거나 변형되지 않습니다.</li>
+      <li>컷을 아무리 많이 해도 화질이 떨어지지 않습니다.</li>
+      <li>반대로, <strong>원본을 옮기거나 이름을 바꾸면 “미디어 오프라인”</strong>이 되어 열리지 않습니다.</li>
+    </ul>
+
+    <h3>왜 “합쳐서 내보내기”를 하면 안 되는가</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>문제</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td>화질 손실</td><td>H.264로 한 번 인코딩하면 되돌릴 수 없습니다. 그 파일을 다시 편집하면 손실 위에 손실이 쌓입니다.</td></tr>
+          <tr><td>시간·용량 2배</td><td>1시간 인터뷰를 mp4로 뽑는 데 30~60분, 수 GB. 싱크만 맞추는 데 쓸 이유가 없습니다.</td></tr>
+          <tr><td>오디오를 못 고침</td><td>합쳐지면 소리가 영상에 붙어 한 덩어리가 됩니다. “목소리만 3dB 올리기”가 불가능해집니다.</td></tr>
+          <tr><td>싱크 오류 복구 불가</td><td>0.2초 틀어진 채로 합치면 그대로 굳습니다.</td></tr>
+          <tr><td>컷 정보 소실</td><td>원본 어디를 썼는지 알 수 없어 재편집이 처음부터입니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>중간 파일을 만드는 두 가지 예외</b>
+      ① 다른 편집자에게 넘길 때 — 이때도 H.264가 아니라 <strong>ProRes 422 / DNxHD</strong> 같은 편집용 중간 코덱. ② 컴퓨터가 4K를 감당하지 못해 <strong>프록시</strong>를 만들 때 — 프리미어가 원본과 자동 연결하므로 결과 화질은 원본 그대로입니다.
+    </div>
+
+    <h2><span class="num">2.2</span>폴더 구조 — 10분 투자로 나중의 3시간을 번다</h2>
+    <pre>사는모양_파일럿_2026/
+├── <b>01_영상원본/</b>
+│   ├── 1차_어머님/
+│   ├── 1차_아버님/
+│   └── 2차_두분/
+├── <b>02_Zoom_F2_오디오/</b>
+│   ├── 1차_어머님_F2.WAV
+│   ├── 1차_아버님_F2.WAV
+│   └── 2차_두분_F2.WAV
+├── <b>03_B-roll/</b>
+├── <b>04_사진자료/</b>      (옛 앨범 스캔, 인화 사진)
+├── <b>05_BGM/</b>
+├── <b>06_프로젝트/</b>      (.prproj, Auto-Save)
+├── <b>07_출력물/</b>        (내보낸 mp4, srt)
+└── <b>_docs/</b>            (동의서, 촬영일지, 질문지)</pre>
+    <ol>
+      <li><strong>원본은 01~05에만.</strong> 06에는 프로젝트 파일만. 섞으면 나중에 어느 것이 원본인지 알 수 없습니다.</li>
+      <li><strong>한글 파일명은 되지만 특수문자는 금지.</strong> <code>#</code> <code>%</code> <code>/</code> <code>&amp;</code> 이모지는 경로 오류를 만듭니다.</li>
+      <li><strong>날짜·인물·테이크를 파일명에.</strong> <code>20261126_1차_어머님_인터뷰_T01.MP4</code></li>
+      <li><strong>외장하드로 옮길 때는 최상위 폴더째로.</strong> 프로젝트와 원본의 상대 위치가 유지되어 다시 연결하기 쉽습니다.</li>
+    </ol>
+    <div class="note">
+      <b>외장하드 포맷</b>
+      Mac과 Windows를 함께 쓰면 <strong>exFAT</strong>(단, 전원이 갑자기 나가면 깨질 위험이 조금 더 있음). 한쪽만 쓰면 <strong>APFS / NTFS</strong>. 카드에서 옮길 때는 복사 후 재생 확인을 하고, 확인 전에는 카드를 포맷하지 마십시오.
+    </div>
+
+    <h2><span class="num">2.3</span>새 프로젝트 만들기</h2>
+    <ol class="steps">
+      <li><span class="st">프리미어 실행 → 새 프로젝트</span><p>이름 <code>사는모양_파일럿_2026</code>, 위치는 <code>06_프로젝트</code>.</p></li>
+      <li><span class="st">렌더러 확인</span><p><code>Mercury Playback Engine GPU 가속</code>. 그래픽카드가 잡히면 자동 선택됩니다.</p></li>
+      <li><span class="st">스크래치 디스크</span><p>기본값 그대로. C드라이브가 꽉 차 있으면 <code>06_프로젝트</code> 하위로 지정.</p></li>
+    </ol>
+
+    <h2><span class="num">2.4</span>시퀀스 만들기 — 가장 쉬운 방법</h2>
+    <p>시퀀스는 <strong>인화지 크기와 현상 설정이 담긴 작업대</strong>입니다. 해상도·프레임레이트·오디오 샘플레이트가 여기서 정해집니다.</p>
+    <div class="good">
+      <b>방법 1 — 첫 클립에 자동으로 맞추기 (권장)</b>
+      <code>01_영상원본</code>의 첫 클립을 <strong>타임라인 빈 곳으로 드래그</strong> → “클립 설정에 맞게 시퀀스 설정을 변경하시겠습니까?” → <strong>예</strong>. 끝. 카메라가 찍은 해상도·프레임레이트 그대로 시퀀스가 만들어집니다.
+    </div>
+    <p>시퀀스와 클립 설정이 어긋나면 재생할 때마다 실시간 변환으로 버벅이고, 내보낼 때 화면이 잘리거나 레터박스가 생깁니다. 그래서 자동 맞춤이 초보에게 가장 안전합니다.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>설정</th><th>FHD</th><th>4K</th></tr></thead>
+        <tbody>
+          <tr><td>이름</td><td><code>S1_1차_어머님</code></td><td><code>S1_4K_두분</code></td></tr>
+          <tr><td>프레임 크기</td><td>1920 × 1080</td><td>3840 × 2160</td></tr>
+          <tr><td>픽셀 종횡비</td><td>정사각형 (1.0)</td><td>동일</td></tr>
+          <tr><td>시간 기준</td><td>23.976 또는 29.97</td><td>원본과 동일</td></tr>
+          <tr><td>오디오 샘플레이트</td><td><strong>48000 Hz</strong></td><td>48000 Hz</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>4K로 찍었으면 4K 시퀀스로 시작하십시오.</strong> FHD로 납품하더라도 크롭·재구도·흔들림 보정의 여유가 남습니다. 컴퓨터가 버벅이면 <code>클립 우클릭 → 프록시 → 프록시 만들기</code>.</p>
+    <p><strong>오디오 48kHz인 이유</strong> — 영상 납품의 표준입니다. Zoom F2는 44.1kHz로 녹음되므로 프리미어가 자동 리샘플링합니다. 이 정도 변환은 귀로 구분되지 않으니 신경 쓰지 않아도 됩니다.</p>
+
+    <h2><span class="num">2.5</span>작업 공간과 저장 습관</h2>
+    <p><code>창 → 작업 공간 → 편집</code>을 선택하면 프로젝트·소스 모니터·프로그램 모니터·타임라인·효과·오디오 미터가 한 번에 잡힙니다. 5강에서 쓸 <strong>기본 사운드</strong>와 <strong>루메트리 색상</strong> 패널도 <code>창</code> 메뉴에서 꺼내 두십시오. 그 상태로 <code>창 → 작업 공간 → 작업 공간 저장</code>.</p>
+    <ul>
+      <li>타임라인 트랙 헤더에서 <strong>오디오 파형 표시</strong>를 켭니다.</li>
+      <li>트랙 높이는 <kbd>Alt</kbd>+휠 (Mac <kbd>Option</kbd>+휠).</li>
+      <li><code>Ctrl</code>+<kbd>S</kbd> — 컷을 세 번 할 때마다.</li>
+      <li><code>편집 → 환경 설정 → 자동 저장</code>을 <strong>10분</strong>으로.</li>
+    </ul>
+
+    <div class="practice">
+      <h3>2강 실습 — 폴더와 프로젝트</h3>
+      <label class="ck"><input type="checkbox" data-ck="p2-1"><span class="box"></span><span class="tx">위 폴더 구조(01~07, _docs)를 실제로 만들었다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p2-2"><span class="box"></span><span class="tx">1차·2차 파일럿, F2 WAV, B-roll을 각 폴더로 옮겼다 (복사 후 재생 확인)</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p2-3"><span class="box"></span><span class="tx">새 프로젝트를 만들고 1차 어머님 클립으로 <code>S1_1차_어머님</code> 시퀀스를 생성했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p2-4"><span class="box"></span><span class="tx">프리미어를 완전히 종료했다가 다시 열어 프로젝트가 정상적으로 열리는지 확인했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p2-5"><span class="box"></span><span class="tx">자동 저장 주기를 10분으로 바꿨다</span></label>
+    </div>
+
+    <details class="quiz">
+      <summary><b>확인</b>프로젝트를 다른 컴퓨터에서 열었더니 “미디어 오프라인”이 뜬다. 왜인가?</summary>
+      <div class="a"><code>.prproj</code>는 원본의 경로만 기억하기 때문입니다. 원본 폴더를 옮겼거나 드라이브 문자·이름이 바뀌면 연결이 끊깁니다. <code>미디어 연결(Link Media)</code>로 폴더를 다시 지정하면 됩니다. 예방은 2.2의 폴더 구조입니다.</div>
+    </details>
+  </section>
+
+  <!-- ══════════ 3 ══════════ -->
+  <section class="lesson" id="l3" data-num="03" data-short="영상 + F2 싱크 맞추기">
+    <div class="kicker">3강 · 싱크</div>
+    <h1>영상 + Zoom F2 오디오 합치기</h1>
+    <p class="goal">중간 렌더링 없이, 영상과 F2 소리를 정확히 붙여 하나의 편집 단위로 만듭니다. 이 강의가 전체에서 가장 중요합니다.</p>
+    <div class="meta">예상 45분 · 실습 3편(1차 2편 + 2차 1편)</div>
+
+    <figure>
+      <svg class="fig" viewBox="0 0 700 300" role="img" aria-label="싱크 전후 타임라인">
+        <defs>
+          <pattern id="hatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="#55524b" stroke-width="3"/>
+          </pattern>
+          <marker id="ar" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#75726b"/>
+          </marker>
+        </defs>
+
+        <text x="12" y="24" fill="#75726b" font-size="11" font-family="sans-serif">편집 전</text>
+        <text x="18" y="58" fill="#a6a39b" font-size="11" font-family="monospace">V1</text>
+        <text x="18" y="90" fill="#a6a39b" font-size="11" font-family="monospace">A1</text>
+        <text x="18" y="122" fill="#a6a39b" font-size="11" font-family="monospace">A2</text>
+
+        <rect x="52" y="42" width="560" height="22" rx="3" fill="rgba(201,163,95,.18)" stroke="#c9a35f"/>
+        <text x="66" y="58" fill="#e6d9bd" font-size="11" font-family="sans-serif">1차_어머님.mp4 — 화면</text>
+
+        <rect x="52" y="74" width="560" height="22" rx="3" fill="rgba(194,105,79,.16)" stroke="#c2694f"/>
+        <text x="66" y="90" fill="#e7b7a8" font-size="11" font-family="sans-serif">카메라 내장 마이크 — 품질 낮음</text>
+
+        <rect x="88" y="106" width="560" height="22" rx="3" fill="rgba(127,167,156,.18)" stroke="#7fa79c"/>
+        <text x="102" y="122" fill="#c9dcd7" font-size="11" font-family="sans-serif">Zoom F2 WAV — 0.4초 늦게 시작</text>
+        <line x1="52" y1="136" x2="52" y2="100" stroke="#7fa79c" stroke-dasharray="3 3"/>
+        <line x1="88" y1="136" x2="88" y2="100" stroke="#7fa79c" stroke-dasharray="3 3"/>
+        <text x="46" y="152" fill="#7fa79c" font-size="10" font-family="monospace">0</text>
+        <text x="84" y="152" fill="#7fa79c" font-size="10" font-family="monospace">0.4s</text>
+
+        <line x1="350" y1="168" x2="350" y2="196" stroke="#75726b" stroke-width="1.5" marker-end="url(#ar)"/>
+        <text x="362" y="188" fill="#75726b" font-size="11" font-family="sans-serif">싱크 · 카메라 소리 끔 · Link</text>
+
+        <text x="12" y="222" fill="#75726b" font-size="11" font-family="sans-serif">편집 후</text>
+        <text x="18" y="252" fill="#a6a39b" font-size="11" font-family="monospace">V1</text>
+        <text x="18" y="282" fill="#a6a39b" font-size="11" font-family="monospace">A2</text>
+
+        <rect x="52" y="236" width="560" height="22" rx="3" fill="rgba(201,163,95,.22)" stroke="#c9a35f"/>
+        <text x="66" y="252" fill="#f0e6d2" font-size="11" font-family="sans-serif">화면</text>
+
+        <rect x="52" y="266" width="560" height="22" rx="3" fill="rgba(127,167,156,.22)" stroke="#7fa79c"/>
+        <text x="66" y="282" fill="#d6e5e1" font-size="11" font-family="sans-serif">F2 소리 = 이제 이게 인터뷰 목소리</text>
+
+        <path d="M44 236 L38 236 L38 288 L44 288" fill="none" stroke="#7fa79c" stroke-width="1.4"/>
+        <text x="618" y="252" fill="#7fa79c" font-size="10" font-family="monospace">LINK</text>
+      </svg>
+      <figcaption>합치는 것이 아니라, 나란히 놓고 묶는 것. 파일은 계속 두 개입니다.</figcaption>
+    </figure>
+
+    <h2><span class="num">3.1</span>방법 A — 1인 인터뷰 (1차 파일럿)</h2>
+    <p>가장 많이 쓰고 가장 안전한 방법입니다. 7단계를 그대로 따라 하십시오.</p>
+
+    <ol class="steps">
+      <li><span class="st">영상과 소리를 각각 올린다</span>
+        <p><code>S1_1차_어머님</code>을 열고 <code>1차_어머님_인터뷰.mp4</code>를 <strong>V1</strong>에 놓습니다. 카메라 소리가 <strong>A1</strong>에 자동으로 함께 들어갑니다. <code>1차_어머님_F2.WAV</code>를 <strong>A2</strong>에 놓습니다.</p>
+        <p>이 시점에는 소리가 두 개 겹쳐 들리고, F2가 늦게 시작했으니 에코처럼 들립니다. <strong>정상입니다.</strong></p>
+      </li>
+      <li><span class="st">파형으로 싱크 맞추기</span>
+        <p><strong>V1의 영상</strong>과 <strong>A2의 WAV</strong>를 함께 선택(<kbd>Shift</kbd>+클릭) → 우클릭 → <strong>동기화(Synchronize…)</strong></p>
+        <p>대화상자에서 <strong>동기화 지점: 클립 시작</strong>, <strong>동기화 기준: 오디오 파형(Audio Waveform)</strong>. 확인하면 A2가 좌우로 이동합니다.</p>
+      </li>
+      <li><span class="st">결과 확인 — 반드시</span>
+        <p>A2와 A1의 파형을 눈으로 비교해 <strong>박수 지점의 스파이크가 같은 위치</strong>에 있는지 봅니다. 재생해서 입 모양과 소리가 맞는지도 확인합니다. 0.1초만 어긋나도 위화감이 생깁니다.</p>
+        <p>어긋나 있으면 <strong>A2만</strong> 선택해 좌우로 밀어 수동 보정합니다. 파형을 확대(<kbd>=</kbd>)한 상태에서 프레임 단위로 움직이면 정확합니다.</p>
+      </li>
+      <li><span class="st">카메라 소리 끄기 (삭제하지 않음)</span>
+        <p>A1 클립 선택 → 우클릭 → <strong>사용 안 함(Disable)</strong> (또는 <kbd>Shift</kbd>+<kbd>E</kbd>). 회색으로 변하고 소리가 나지 않습니다. <strong>지우지 않았으므로</strong> 나중에 다시 켤 수 있습니다.</p>
+        <p>간단히 A1 트랙의 <strong>스피커 아이콘(M)</strong>을 끄는 방법도 있지만, 이 시퀀스의 모든 클립이 음소거되므로 다른 인터뷰를 넣을 때 헷갈릴 수 있습니다.</p>
+      </li>
+      <li><span class="st">영상과 F2 소리를 한 쌍으로 묶기 (Link)</span>
+        <p>V1과 A2를 함께 선택하고 <kbd>Ctrl</kbd>+<kbd>L</kbd> (Mac <kbd>Cmd</kbd>+<kbd>L</kbd>). 이제 V1을 움직이면 A2가 따라오고, 컷을 하면 양쪽이 함께 잘립니다. <strong>이것이 인터뷰 한 덩어리의 완성입니다.</strong></p>
+        <p>링크가 되면 클립에 사슬 모양 표시가 나타납니다.</p>
+      </li>
+      <li><span class="st">이름 붙이기</span>
+        <p>A2 선택 → <kbd>F2</kbd> → <code>F2_어머님_인터뷰_01</code>. 트랙이 여러 개 쌓여도 어느 소리가 무엇인지 바로 보입니다.</p>
+      </li>
+      <li><span class="st">소리 크기 맞추기 (32bit float 게인)</span>
+        <p>A2 선택 → <kbd>G</kbd> → <strong>오디오 게인</strong>. <strong>게인 조정 +6dB</strong>처럼 더하거나, <strong>피크 정규화</strong>로 최대 피크를 <strong>-3dB</strong>에 맞춥니다. 여러 클립이면 <strong>모두 정규화</strong>.</p>
+        <p>게인은 <strong>클립 단위</strong>입니다. 시퀀스 전체 음량은 5강에서 다룹니다. 여기서는 “일단 들을 수 있게”만 해 두면 됩니다.</p>
+      </li>
+    </ol>
+
+    <div class="warn">
+      <b>하지 말 것 — A1 클립을 Delete로 지우기</b>
+      V1과의 링크가 끊어져 나중에 함께 움직이지 않습니다. 반드시 <strong>사용 안 함</strong>으로 끄십시오.
+    </div>
+
+    <div class="note">
+      <b>버전에 따른 문구 차이</b>
+      프리미어 버전에 따라 동기화 지점이 <code>오디오 타임코드 / 타임코드 / 클립 시작</code>으로, 기준이 <code>파형</code> 또는 <code>오디오</code>로 표시됩니다. <strong>“파형(Waveform)”이 들어간 항목</strong>을 고르면 됩니다. 타임코드 기준은 카메라와 녹음기에 타임코드가 함께 기록된 경우에만 쓸 수 있으므로, F2만 쓴 이 작업에는 해당되지 않습니다.
+    </div>
+
+    <div class="card">
+      <h4>방법 A — 다섯 줄 요약</h4>
+      <ol>
+        <li>V1 영상 + A1 카메라소리 → A2에 F2</li>
+        <li>둘 선택 → 우클릭 <strong>동기화(파형)</strong></li>
+        <li>A1 <strong>사용 안 함</strong></li>
+        <li>V1 + A2 선택 → <kbd>Ctrl</kbd>+<kbd>L</kbd></li>
+        <li>A2 이름 → <kbd>G</kbd>로 게인</li>
+      </ol>
+    </div>
+
+    <h2><span class="num">3.2</span>방법 B — 2차 파일럿(두 분 함께)과 다중 클립</h2>
+    <p>카메라가 한 대이고 오디오가 하나라면 <strong>방법 A로 충분합니다.</strong> 두 분이 나란히 앉아 있어도 클립은 하나이고, 화면 안에서 두 사람이 함께 보일 뿐입니다. 방법 B는 다음 두 경우에만 필요합니다.</p>
+
+    <h3>경우 1 — 카메라가 두 대 이상일 때: 멀티캠</h3>
+    <ol>
+      <li>프로젝트 패널에서 <strong>모든 앵글 클립 + F2 오디오</strong>를 함께 선택</li>
+      <li>우클릭 → <strong>멀티 카메라 소스 시퀀스 만들기</strong></li>
+      <li>동기화 기준: <strong>오디오 파형</strong>, 오디오: 각 클립의 오디오 사용</li>
+      <li>생성된 멀티캠 클립을 시퀀스에 놓고 프로그램 모니터를 <strong>멀티 카메라 보기</strong>로</li>
+      <li>재생하면서 숫자 키(1, 2)를 누르면 그 앵글로 컷이 찍힙니다</li>
+    </ol>
+    <p>카메라가 한 대라면 이 기능은 이득이 없고 오히려 복잡합니다. <strong>지금은 쓰지 마십시오.</strong></p>
+
+    <h3>경우 2 — 인터뷰를 통째로 다루고 싶을 때: 중첩(Nest)</h3>
+    <p>싱크를 맞춘 인터뷰(영상 + F2)를 <strong>하나의 클립처럼</strong> 묶습니다. 컷 편집 중에 영상과 소리가 따로 움직여 어긋나는 사고를 원천 차단합니다.</p>
+    <ol>
+      <li>V1 + A2 선택 (A1은 사용 안 함)</li>
+      <li>우클릭 → <strong>중첩(Nest…)</strong> → 이름 <code>NEST_1차_어머님_마스터</code></li>
+      <li>보라색 클립 하나가 생깁니다. <strong>더블클릭하면 안으로 들어가</strong> 원본 영상과 F2가 나란히 있는 시퀀스가 열립니다.</li>
+      <li>바깥에서는 통째로 자르고 옮기고, 안에서는 세밀한 컷을 합니다.</li>
+    </ol>
+    <div class="tw">
+      <table>
+        <thead><tr><th>중첩의 장점</th><th>중첩의 단점</th></tr></thead>
+        <tbody>
+          <tr><td>트랙이 지저분해지지 않음</td><td>안쪽으로 들어가야 컷이 보임</td></tr>
+          <tr><td>실수로 싱크가 깨지지 않음</td><td>효과를 안쪽/바깥쪽 어디에 걸었는지 확인해야 함</td></tr>
+          <tr><td>나중에 안쪽 컷을 고쳐도 바깥 편집 유지</td><td>초보에게는 구조가 한 겹 더 생김</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="good">
+      <b>권장</b>
+      처음에는 방법 A(Link 유지). 타임라인에 인터뷰가 3개 이상 쌓여 복잡해지면 중첩을 도입합니다.
+    </div>
+
+    <h2><span class="num">3.3</span>자주 겪는 문제</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead>
+        <tbody>
+          <tr><td>자동 싱크가 안 됨</td><td>카메라 마이크가 꺼졌거나 두 소리가 너무 다름</td><td>박수 지점에서 <strong>수동</strong>으로 A2를 밀어 맞춤</td></tr>
+          <tr><td>소리가 두 개로 겹침</td><td>A1을 끄지 않음</td><td>A1 사용 안 함 또는 트랙 음소거</td></tr>
+          <tr><td>뒤로 갈수록 밀림</td><td>가변 프레임(VFR), 샘플레이트 불일치</td><td>카메라를 CFR로 재촬영, 휴대폰 영상 회피</td></tr>
+          <tr><td>F2 파일이 안 보임</td><td>구버전이 32bit float 미지원</td><td>Zoom F2 Editor로 24bit WAV 변환</td></tr>
+          <tr><td>파형이 거의 안 보임</td><td>32bit float의 정상 현상</td><td><kbd>G</kbd>로 게인 +6~12dB, 피크 정규화</td></tr>
+          <tr><td>컷했더니 소리만 남음</td><td>링크가 안 됨</td><td>V1 + A2 선택 후 <kbd>Ctrl</kbd>+<kbd>L</kbd></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2><span class="num">3.4</span>파일럿 실제 배치</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>시퀀스</th><th>V1</th><th>A2</th><th>용도</th></tr></thead>
+        <tbody>
+          <tr><td><code>S1_1차_어머님</code></td><td>1차 어머님 인터뷰</td><td>F2_어머님_01</td><td>개별 인터뷰 원본</td></tr>
+          <tr><td><code>S2_1차_아버님</code></td><td>1차 아버님 인터뷰</td><td>F2_아버님_01</td><td>개별 인터뷰 원본</td></tr>
+          <tr><td><code>S3_2차_두분</code></td><td>2차 두 분 인터뷰</td><td>F2_두분_01</td><td>메인 인터뷰</td></tr>
+          <tr><td><code>FINAL_부모님_기록</code></td><td>S3 중심 + S1·S2 인서트</td><td>—</td><td>최종 편집본</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>구성 전략</strong> — 2차 두 분 인터뷰를 뼈대로 삼고, 1차 개별 인터뷰에서 좋은 대답을 인서트로 끼웁니다. 두 분이 함께 있을 때의 대화와 혼자일 때의 말투가 다르기 때문에 교차하면 깊이가 생깁니다.</p>
+
+    <div class="practice">
+      <h3>3강 실습 — 싱크 3편</h3>
+      <p>컷은 다음 강의입니다. 여기서는 <strong>싱크만 맞춰 저장</strong>하고 끝냅니다.</p>
+      <label class="ck"><input type="checkbox" data-ck="p3-1"><span class="box"></span><span class="tx">1차 어머님 — V1/A2 배치 후 동기화(파형)로 싱크를 맞췄다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p3-2"><span class="box"></span><span class="tx">박수 지점의 파형을 확대해 두 클립이 정확히 일치하는지 눈으로 확인했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p3-3"><span class="box"></span><span class="tx">A1을 사용 안 함으로 끄고, 소리가 하나만 들리는 것을 확인했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p3-4"><span class="box"></span><span class="tx">Ctrl+L로 링크한 뒤 V1을 움직여 A2가 따라오는지 확인했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p3-5"><span class="box"></span><span class="tx">A2에 이름을 붙이고 게인을 조정했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p3-6"><span class="box"></span><span class="tx">1차 아버님, 2차 두 분도 같은 방식으로 싱크를 맞췄다</span></label>
+    </div>
+
+    <details class="quiz">
+      <summary><b>확인</b>영상과 F2를 합친 mp4를 미리 만들어 두면 왜 안 좋은가?</summary>
+      <div class="a">① H.264 인코딩으로 화질이 한 번 깎이고 되돌릴 수 없다 ② 시간·용량이 2배 ③ 소리가 영상에 붙어 목소리만 조절할 수 없다 ④ 0.2초 틀어진 싱크가 그대로 굳는다 ⑤ 원본 컷 정보가 사라져 재편집이 불가능하다. 프리미어는 두 파일을 나란히 두고 <strong>지시서</strong>만 저장하면 되므로, 합칠 이유가 없다.</div>
+    </details>
+  </section>
+
+  <!-- ══════════ 4 ══════════ -->
+  <section class="lesson" id="l4" data-num="04" data-short="컷 편집 &amp; 스토리 조립">
+    <div class="kicker">4강 · 편집</div>
+    <h1>서툰 사람도 안 헤매는 컷 편집 &amp; 스토리 조립</h1>
+    <p class="goal">단축키 5개와 문장 단위 편집으로, 3분짜리 인터뷰 한 편을 끝까지 만듭니다.</p>
+    <div class="meta">예상 90분 · 실습 1편(1차 어머님 3분)</div>
+
+    <h2><span class="num">4.1</span>단축키 5개만 외운다</h2>
+    <p>도구가 30개 있어도 쓰는 것은 5개입니다. 이것만 손에 붙이면 편집 속도가 두 배가 됩니다.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>키</th><th>이름</th><th>하는 일</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>V</kbd></td><td>선택 도구</td><td>기본. 클립을 고르고 옮깁니다</td></tr>
+          <tr><td><kbd>C</kbd></td><td>자르기 도구</td><td>클릭한 지점에서 클립을 자릅니다</td></tr>
+          <tr><td><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></td><td>되감기·정지·재생</td><td><kbd>L</kbd> 반복 = 2배속, <kbd>J</kbd> 반복 = 2배속 되감기</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>재생헤드에서 자르기</td><td>재생헤드 위치를 <strong>선택 없이</strong> 자릅니다</td></tr>
+          <tr><td><kbd>Shift</kbd>+<kbd>Delete</kbd></td><td>리플 삭제</td><td>클립을 지우고 <strong>빈 공간을 당겨 붙입니다</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><kbd>C</kbd>로 자르고 <kbd>Shift</kbd>+<kbd>Delete</kbd>로 붙이면 컷 편집의 90%가 끝납니다. <kbd>Delete</kbd>만 쓰면 빈 공간이 남아 화면이 검게 비고, 그걸 하나하나 당기느라 시간이 다 갑니다.</p>
+    <div class="good">
+      <b>기본 리듬</b>
+      재생헤드 옮기기 → <kbd>Ctrl</kbd>+<kbd>K</kbd> → <kbd>Shift</kbd>+<kbd>Delete</kbd>. 이 세 동작이 손에 붙으면 편집이 빨라집니다.
+    </div>
+    <p><strong>보너스 3개</strong> — <kbd>Q</kbd>(재생헤드 앞쪽을 잘라내고 당김) · <kbd>W</kbd>(뒤쪽) · <kbd>Space</kbd>(재생/정지). 자르고 삭제하는 두 단계를 한 번에 줄여 줍니다.</p>
+    <details class="analogy">
+      <summary><span class="tag">사진 vs 영상</span>크롭 도구와 리플 삭제</summary>
+      <div class="body">
+        <p><kbd>C</kbd>는 크롭 도구입니다. <kbd>Shift</kbd>+<kbd>Delete</kbd>는 <strong>빈 공간을 남기지 않고 크롭하는 것</strong>입니다. <kbd>J</kbd>/<kbd>K</kbd>/<kbd>L</kbd>은 라이트룸에서 화살표 키로 사진을 넘기며 보는 것과 같습니다.</p>
+      </div>
+    </details>
+
+    <h2><span class="num">4.2</span>텍스트 기반 편집 — 가장 강력한 기능</h2>
+    <p>프리미어 2024 이후에는 <strong>음성을 글자로 바꿔 주고, 글자를 지우면 영상도 같이 잘리는</strong> 기능이 있습니다. 인터뷰 편집에서 이것만 익혀도 컷 작업 시간이 절반으로 줄어듭니다.</p>
+    <ol class="steps">
+      <li><span class="st">텍스트 패널 열기</span><p>상단 <code>텍스트(Text)</code> 패널 → <strong>받아쓰기(Transcript)</strong> 탭.</p></li>
+      <li><span class="st">시퀀스 받아쓰기</span><p><strong>시퀀스 받아쓰기(Transcribe Sequence)</strong> 클릭 → 언어 <strong>한국어</strong> → 화자 구분 켜기 → 실행.</p></li>
+      <li><span class="st">문장을 지운다</span><p>말실수, “아”, “저기”, 반복을 선택해 삭제하면 타임라인에서 그 구간이 잘리고 뒤가 자동으로 당겨집니다.</p></li>
+      <li><span class="st">순서를 바꾼다</span><p>문장을 끌어서 순서를 바꿀 수 있습니다(최신 버전). 뒤에 있던 감동적인 한 마디를 맨 앞으로 옮길 수 있습니다.</p></li>
+      <li><span class="st">오탈자를 고친다</span><p>잘못 인식된 단어를 고치면 자막에도 반영됩니다.</p></li>
+    </ol>
+    <details class="analogy">
+      <summary><span class="tag">사진 vs 영상</span>라이트룸의 P/X 셀렉이 대본에서 일어난다</summary>
+      <div class="body">
+        <p>라이트룸에서 사진 200장을 보며 <kbd>P</kbd>(채택)와 <kbd>X</kbd>(거부)로 1차 셀렉을 하듯, 대본에서 <strong>살릴 문장에 남기고 나머지를 지우는</strong> 것이 1차 셀렉입니다. 사진 셀렉을 오래 해 본 사람은 이 방식이 훨씬 편합니다.</p>
+      </div>
+    </details>
+    <div class="warn">
+      <b>한계</b>
+      인식 정확도는 95% 정도입니다. 사투리·고유명사·웃으면서 한 말은 틀립니다. <strong>반드시 들으면서 확인</strong>하십시오. 그리고 <strong>자동 자막을 그대로 납품하지 마십시오.</strong> 오탈자가 그대로 나갑니다. 받아쓰기는 1시간 인터뷰에 5~15분 걸리니 그동안 다른 일을 하십시오.
+    </div>
+
+    <h2><span class="num">4.3</span>3분 편집 설계 — 종이에 먼저</h2>
+    <p>편집은 “예쁘게 자르는 일”이 아니라 <strong>“무엇을 먼저 보여줄지 정하는 일”</strong>입니다. 순서를 종이에 적고 시작하면 타임라인에서 헤매지 않습니다.</p>
+    <pre>[1] 오프닝 훅 (10~20초)
+     가장 인상적인 한 마디 + 그분의 얼굴 또는 손
+     예: "저는 한 번도 이 집을 떠나본 적이 없어요."
+
+[2] 도입 (30~45초)
+     누구신가 · 어디서 사셨나 · 지금은 무엇을 하시나
+     B-roll: 집 앞, 마당, 창가
+
+[3] 본론 (90~120초)
+     어린 시절 → 일 → 가족 → 지금
+     어머님/아버님 교차, 서로에 대한 이야기
+
+[4] 클로징 (20~30초)
+     지금의 모습, 웃는 얼굴, 여운</pre>
+    <p><strong>편집 전에 종이에 적을 것</strong></p>
+    <ol>
+      <li><strong>훅으로 쓸 한 문장</strong> — 전체를 들어보며 “반드시 들어가야 한다”는 문장 3개를 고릅니다.</li>
+      <li><strong>버릴 것</strong> — 질문자 목소리, “아 네”, “음…”, 준비하는 말, 반복.</li>
+      <li><strong>넣을 B-roll</strong> — 어느 문장 뒤에 무엇을 보여줄지.</li>
+      <li><strong>마지막 문장</strong> — 여운을 남기는 한 마디.</li>
+    </ol>
+
+    <h2><span class="num">4.4</span>실제 컷 순서 (1차 어머님 3분)</h2>
+    <ol class="steps">
+      <li><span class="st">뼈대 만들기</span>
+        <p>대본에서 반드시 들어갈 문장에 표시하고, 나머지를 지웁니다. 이 시점 결과물은 <strong>5~8분</strong>의 “말만 남은” 영상입니다. 여기서부터 줄입니다.</p>
+      </li>
+      <li><span class="st">순서 조립</span>
+        <p>훅을 맨 앞으로. 시간 순서로 정리. 어머님 답변과 아버님 답변을 <strong>같은 질문 아래 번갈아</strong> 배치. 각 컷 앞뒤에 <strong>0.3~0.5초 여유</strong>를 남깁니다. 말이 끝나자마자 자르면 숨이 끊긴 것처럼 들립니다.</p>
+      </li>
+      <li><span class="st">점프컷 가리기</span>
+        <p>같은 앵글에서 이어 붙이면 인물이 툭 튑니다. ① <strong>B-roll 덮기</strong>(가장 쉬움) ② 한쪽 컷을 110%로 <strong>확대</strong> ③ <strong>디졸브 0.5초</strong>(남용 금지).</p>
+      </li>
+      <li><span class="st">B-roll 얹기 (V2)</span>
+        <p>B-roll은 <strong>5~8초</strong>. 소리는 인터뷰를 유지하고, B-roll 현장음은 A2에 아주 작게(-20dB) 깔면 공간감이 생깁니다. <strong>감정적으로 중요한 순간에는 B-roll을 얹지 마십시오.</strong> 그분의 얼굴을 보여줘야 합니다.</p>
+      </li>
+      <li><span class="st">J-cut / L-cut 맛보기</span>
+        <p>링크를 잠시 풀고(<kbd>Ctrl</kbd>+<kbd>L</kbd>) A2만 0.5초 앞이나 뒤로 옮긴 뒤 다시 링크합니다. 또는 오디오만 선택해 <kbd>Alt</kbd>+드래그.</p>
+      </li>
+    </ol>
+
+    <figure>
+      <svg class="fig" viewBox="0 0 700 260" role="img" aria-label="J-cut과 L-cut 도해">
+        <text x="20" y="26" fill="#c9a35f" font-size="12" font-family="sans-serif">J-cut — 소리가 먼저</text>
+        <text x="20" y="48" fill="#a6a39b" font-size="10" font-family="monospace">V1</text>
+        <rect x="52" y="34" width="240" height="20" rx="3" fill="rgba(201,163,95,.2)" stroke="#c9a35f"/>
+        <rect x="292" y="34" width="300" height="20" rx="3" fill="rgba(127,167,156,.2)" stroke="#7fa79c"/>
+        <text x="100" y="48" fill="#c0b9a8" font-size="10" font-family="sans-serif">어머님</text>
+        <text x="380" y="48" fill="#c9dcd7" font-size="10" font-family="sans-serif">아버님</text>
+
+        <text x="20" y="76" fill="#a6a39b" font-size="10" font-family="monospace">A</text>
+        <rect x="52" y="62" width="200" height="20" rx="3" fill="rgba(201,163,95,.2)" stroke="#c9a35f"/>
+        <rect x="252" y="62" width="340" height="20" rx="3" fill="rgba(127,167,156,.2)" stroke="#7fa79c"/>
+        <line x1="252" y1="58" x2="252" y2="90" stroke="#ecebe5" stroke-dasharray="3 3"/>
+        <line x1="292" y1="30" x2="292" y2="90" stroke="#ecebe5" stroke-dasharray="3 3"/>
+        <text x="256" y="106" fill="#ecebe5" font-size="10" font-family="sans-serif">소리 0.5초 먼저</text>
+
+        <text x="20" y="160" fill="#7fa79c" font-size="12" font-family="sans-serif">L-cut — 화면이 먼저 남음</text>
+        <text x="20" y="182" fill="#a6a39b" font-size="10" font-family="monospace">V1</text>
+        <rect x="52" y="168" width="220" height="20" rx="3" fill="rgba(201,163,95,.2)" stroke="#c9a35f"/>
+        <rect x="272" y="168" width="320" height="20" rx="3" fill="rgba(127,167,156,.2)" stroke="#7fa79c"/>
+        <text x="100" y="182" fill="#c0b9a8" font-size="10" font-family="sans-serif">인터뷰 화면</text>
+        <text x="360" y="182" fill="#c9dcd7" font-size="10" font-family="sans-serif">B-roll</text>
+
+        <text x="20" y="210" fill="#a6a39b" font-size="10" font-family="monospace">A</text>
+        <rect x="52" y="196" width="270" height="20" rx="3" fill="rgba(201,163,95,.2)" stroke="#c9a35f"/>
+        <rect x="322" y="196" width="270" height="20" rx="3" fill="rgba(127,167,156,.2)" stroke="#7fa79c"/>
+        <line x1="272" y1="164" x2="272" y2="222" stroke="#ecebe5" stroke-dasharray="3 3"/>
+        <line x1="322" y1="192" x2="322" y2="222" stroke="#ecebe5" stroke-dasharray="3 3"/>
+        <text x="326" y="238" fill="#ecebe5" font-size="10" font-family="sans-serif">목소리는 계속 이어짐</text>
+      </svg>
+      <figcaption>컷은 화면과 소리를 동시에 자르는 것이 아닙니다. 살짝 어긋나게 하면 훨씬 매끄럽습니다.</figcaption>
+    </figure>
+
+    <h2><span class="num">4.5</span>컷의 리듬</h2>
+    <ul>
+      <li><strong>컷 길이는 말의 길이에 맞춘다.</strong> 문장이 끝나고 한 박자 뒤에 자릅니다.</li>
+      <li><strong>같은 길이의 컷이 반복되면 지루하다.</strong> 3초, 5초, 2초, 7초처럼 변화를 줍니다.</li>
+      <li><strong>침묵을 두려워하지 마십시오.</strong> 어르신이 잠시 말을 잇지 못하는 순간은 대부분 가장 좋은 장면입니다. 3초는 그대로 두고, 7초를 넘으면 이탈이 시작됩니다.</li>
+      <li><strong>웃음은 자르지 않는다.</strong> 웃음이 끝난 뒤 반 박자.</li>
+      <li><strong>화면에 나오는 물건은 설명한다.</strong> “이거 뭐예요?”를 넣어 B-roll로 보여 주면 정보와 정서가 같이 갑니다.</li>
+    </ul>
+
+    <div class="practice">
+      <h3>4강 실습 — 3분 한 편</h3>
+      <label class="ck"><input type="checkbox" data-ck="p4-1"><span class="box"></span><span class="tx">1차 어머님 인터뷰로 <code>S1_어머님_v1</code>을 만들고 받아쓰기를 실행했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p4-2"><span class="box"></span><span class="tx">반드시 들어갈 문장 3개를 골라 나머지를 지워 5분으로 줄였다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p4-3"><span class="box"></span><span class="tx">훅을 맨 앞으로 옮기고 3분으로 다시 줄였다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p4-4"><span class="box"></span><span class="tx">B-roll을 V2에 8~10군데 얹었다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p4-5"><span class="box"></span><span class="tx">한 군데에 L-cut(또는 J-cut)을 적용했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p4-6"><span class="box"></span><span class="tx"><code>_v2</code>로 저장했다</span></label>
+    </div>
+
+    <details class="quiz">
+      <summary><b>확인</b>같은 앵글에서 두 컷을 이어 붙였더니 인물이 툭 튄다. 세 가지 해결은?</summary>
+      <div class="a">① V2에 B-roll을 얹어 화면을 가린다(소리는 인터뷰 유지) ② 한쪽 컷을 110% 확대해 화각을 다르게 만든다 ③ 0.5초 디졸브를 넣는다(남용 금지). 근본 해결은 촬영에서 앵글을 30도 이상 바꾸는 것입니다.</div>
+    </details>
+  </section>
+
+  <!-- ══════════ 5 ══════════ -->
+  <section class="lesson" id="l5" data-num="05" data-short="오디오 · 자막 · 색보정">
+    <div class="kicker">5강 · 후보정</div>
+    <h1>오디오 믹싱 · 자막 · 색보정</h1>
+    <p class="goal">같은 영상이 “아마추어”에서 “납품물”로 바뀌는 세 가지 마무리 작업을 합니다.</p>
+    <div class="meta">예상 90분 · 실습 1편(_v3)</div>
+
+    <h2><span class="num">5.1</span>오디오 — 영상 품질의 70%</h2>
+    <p>시청자는 화면이 조금 거칠어도 소리가 좋으면 프로라고 느끼고, 화면이 좋아도 소리가 나쁘면 아마추어라고 느낍니다. 인터뷰 영상에서 <strong>가장 투자할 가치가 있는 곳</strong>입니다.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>층</th><th>내용</th><th>목표</th></tr></thead>
+        <tbody>
+          <tr><td>대화</td><td>인터뷰 목소리</td><td>명료하고 크게, 피크 <strong>-3~-6dB</strong></td></tr>
+          <tr><td>현장음</td><td>새소리, 바람, 그릇 소리</td><td><strong>-20~-30dB</strong>로 아주 작게</td></tr>
+          <tr><td>음악</td><td>BGM</td><td>말할 때 자동으로 줄어듦(덕킹)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>기본 사운드(Essential Sound) 패널</h3>
+    <ol class="steps">
+      <li><span class="st">유형 지정</span><p>클립 선택 → <code>기본 사운드</code>에서 인터뷰는 <strong>대화(Dialogue)</strong>, B-roll 현장음은 <strong>앰비언스</strong>, BGM은 <strong>음악(Music)</strong>. 유형을 지정하면 그에 맞는 도구만 나타납니다.</p></li>
+      <li><span class="st">음량 → 자동 매치</span><p>프리미어의 자동 매치는 <strong>방송 기준인 -23 LUFS</strong>를 목표로 합니다.</p></li>
+      <li><span class="st">웹 납품 기준으로 올리기</span><p>유튜브·인스타·카카오톡은 <strong>-16~-14 LUFS</strong>가 적정입니다. 자동 매치 후 <strong>클립 볼륨을 +5~+8dB</strong> 올리고, 오디오 미터 최고점이 <strong>-3dB를 넘지 않는지</strong> 확인합니다.</p></li>
+      <li><span class="st">명료도</span><p><strong>대화 향상</strong>을 켜고 프리셋(균형/밝게). 동적 처리는 약하게 — 과하면 숨소리까지 커집니다.</p></li>
+      <li><span class="st">복원</span><p><strong>노이즈 감소 30~50%</strong>(그 이상은 물속 소리), <strong>러블 감소</strong>(에어컨·냉장고 저음), <strong>디에서</strong>(‘ㅅ’이 날카로울 때).</p></li>
+    </ol>
+
+    <h3>BGM 덕킹(Ducking)</h3>
+    <p>말할 때 음악이 자동으로 작아지는 기능입니다. 영상이 갑자기 프로처럼 들립니다.</p>
+    <ol>
+      <li>BGM 클립 → <code>기본 사운드</code> → <strong>음악</strong></li>
+      <li><strong>덕킹</strong> → <strong>덕킹 생성</strong></li>
+      <li>덕킹 양 <strong>-15~-20dB</strong>, 감도 중간, 페이드 <strong>0.3~0.5초</strong></li>
+      <li>들어 보고 말이 끝난 뒤 음악이 너무 빨리 커지면 페이드를 늘립니다</li>
+    </ol>
+    <details class="analogy">
+      <summary><span class="tag">사진 vs 영상</span>오디오 레벨은 히스토그램이다</summary>
+      <div class="body">
+        <p>0dB를 넘으면 하이라이트가 날아가는 것처럼 소리가 찢어지고, 너무 왼쪽에 몰리면 어두운 사진처럼 먹먹합니다. 피크는 <strong>-3dB</strong> 언저리, 평균은 중간보다 조금 오른쪽.</p>
+      </div>
+    </details>
+    <div class="warn">
+      <b>흔한 실수</b>
+      음악이 너무 큽니다. 인터뷰에서 BGM은 “들리는지 안 들리는지” 정도가 맞습니다(<strong>-25dB 이하</strong>). 노이즈 감소를 과하게 걸면 목소리가 금속성으로 변합니다. 클립마다 음량이 다르면 <strong>모든 대화 클립</strong>에 자동 매치를 겁니다.
+    </div>
+
+    <h2><span class="num">5.2</span>자막</h2>
+    <p>자동 자막은 <strong>초안</strong>입니다. 여기서 품질이 갈립니다.</p>
+    <ol>
+      <li>시퀀스 열기 → <code>텍스트</code> 패널 → <strong>캡션</strong> 탭</li>
+      <li><strong>시퀀스에서 자막 만들기</strong> (받아쓰기를 먼저 실행)</li>
+      <li><strong>오탈자 수정</strong> — 소리 내어 읽으면 틀린 곳이 들립니다</li>
+      <li><strong>말버릇 제거</strong> — “아”, “저기”, “뭐”는 자막에서 빼야 읽힙니다</li>
+      <li><strong>한 줄 16~20자</strong>, 최대 2줄</li>
+      <li><strong>한 자막 1.5~3초</strong> — 너무 빨리 지나가면 못 읽습니다</li>
+      <li><strong>숫자·고유명사 확인</strong> — “오산”, “안성”, 나이, 연도</li>
+    </ol>
+    <div class="tw">
+      <table>
+        <thead><tr><th>항목</th><th>권장</th></tr></thead>
+        <tbody>
+          <tr><td>글꼴</td><td>고딕 (Pretendard, Noto Sans KR)</td></tr>
+          <tr><td>크기</td><td>화면 높이의 5~6% (FHD에서 55~65px)</td></tr>
+          <tr><td>색</td><td>흰색 + 반투명 검정 배경(70%) 또는 외곽선</td></tr>
+          <tr><td>위치</td><td>하단에서 10% 위 (휴대폰 UI에 가리지 않게)</td></tr>
+          <tr><td>정렬</td><td>가운데</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>납품 형태</strong> — <strong>번인(영상에 태움)</strong>은 부모님·기관 전달용으로 가장 안전합니다. <strong>사이드카(.srt)</strong>는 유튜브용이며 나중에 수정할 수 있습니다. <strong>둘 다</strong> 만드는 것이 정석입니다.</p>
+
+    <h2><span class="num">5.3</span>색보정 — 사진가에게 가장 익숙한 영역</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>라이트룸</th><th>루메트리 (기본 교정)</th></tr></thead>
+        <tbody>
+          <tr><td>노출 Exposure</td><td>노출</td></tr>
+          <tr><td>대비 Contrast</td><td>대비</td></tr>
+          <tr><td>하이라이트 / 그림자</td><td>하이라이트 / 그림자</td></tr>
+          <tr><td>흰색 / 검정 레벨</td><td>흰색 / 검정</td></tr>
+          <tr><td>색온도 / 색조</td><td>온도 / 색조</td></tr>
+          <tr><td>채도 / 생동감</td><td>채도 / 생동감</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>슬라이더 이름이 거의 같습니다.</strong> 사진 보정 순서를 그대로 따르면 됩니다.</p>
+    <ol class="steps">
+      <li><span class="st">화이트밸런스</span><p>스포이드로 흰 벽이나 회색카드를 클릭. 또는 온도 슬라이더.</p></li>
+      <li><span class="st">노출</span><p>얼굴 피부가 기준. 배경이 조금 어두워도 얼굴이 맞으면 됩니다.</p></li>
+      <li><span class="st">대비·하이라이트·그림자</span><p>창밖이 날아갔으면 하이라이트를 내립니다.</p></li>
+      <li><span class="st">채도·생동감</span><p>영상은 사진보다 채도를 낮게. 피부가 붉어지면 -5.</p></li>
+      <li><span class="st">크리에이티브·비네트</span><p>룩으로 톤을 통일. 비네트는 약하게 — 남용하면 10년 전 사진처럼 보입니다.</p></li>
+    </ol>
+
+    <h3>컷 간 톤 맞추기 — 비교 보기</h3>
+    <p>인터뷰는 촬영 시간이 길어 컷마다 색이 조금씩 다릅니다. 어머님 컷과 아버님 컷의 피부톤이 다르면 이어 붙일 때 티가 납니다.</p>
+    <ol>
+      <li>기준 컷(가장 색이 정확한 컷)에 루메트리를 맞춥니다.</li>
+      <li>맞출 컷을 선택합니다.</li>
+      <li><code>색상 휠 및 일치</code> → <strong>비교 보기</strong> — 프로그램 모니터가 좌우 분할됩니다.</li>
+      <li>왼쪽에 기준 프레임, 오른쪽에 현재 컷을 놓습니다.</li>
+      <li><strong>일치 적용</strong> → 자동으로 비슷해집니다. 강도를 낮추고 손으로 다듬습니다.</li>
+    </ol>
+    <p><strong>스코프</strong> — 파형은 밝기(0~100), 벡터스코프는 색(피부톤은 대각선 위쪽 <strong>스킨톤 라인</strong>), RGB 퍼레이드는 채널 균형.</p>
+    <div class="warn">
+      <b>8bit의 한계</b>
+      사진 RAW는 14bit라 그림자를 3스톱 끌어올려도 견딥니다. 8bit 영상은 1스톱만 올려도 계단현상이 생깁니다. <strong>촬영에서 노출을 맞추고, 보정은 최소한으로.</strong> 이것이 영상의 철칙입니다.
+    </div>
+    <p><strong>전체 톤 통일</strong> — <code>파일 → 새로 만들기 → 조정 레이어</code>를 V3에 전체 길이로 놓고 루메트리를 걸면 아래 모든 클립에 적용됩니다. 클립별 보정은 유지되고 그 위에 전역 톤이 얹힙니다.</p>
+
+    <h2><span class="num">5.4</span>엔딩 크레딧</h2>
+    <ul>
+      <li>마지막 3~5초에 <strong>이름, 촬영일, 장소</strong>.</li>
+      <li><strong>BGM 출처</strong>를 반드시 표기. (예: “Music: ○○○ — YouTube Audio Library”)</li>
+      <li>사는모양 로고·연락처는 하단 구석에, 너무 크지 않게.</li>
+      <li>인물 기록물은 <strong>촬영·게재 동의 범위</strong>를 확인하고, 기관 홍보용으로 얼굴이 식별되는 영상은 <strong>사전 협의와 별도 동의</strong>를 거칩니다.</li>
+    </ul>
+
+    <div class="practice">
+      <h3>5강 실습 — 후보정</h3>
+      <label class="ck"><input type="checkbox" data-ck="p5-1"><span class="box"></span><span class="tx">대화 클립에 <strong>대화</strong> 태그 → 자동 매치 → 클립 볼륨 +5~8dB, 피크 -3dB 확인</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p5-2"><span class="box"></span><span class="tx">BGM을 골라 <strong>음악</strong> 태그 → 덕킹 생성, 말할 때와 쉴 때 차이를 들어 봤다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p5-3"><span class="box"></span><span class="tx">자동 자막을 만들고 오탈자를 고쳤다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p5-4"><span class="box"></span><span class="tx">어머님 컷과 아버님 컷의 피부톤을 비교 보기로 맞췄다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p5-5"><span class="box"></span><span class="tx">엔딩에 이름·촬영일·BGM 출처를 넣었다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p5-6"><span class="box"></span><span class="tx"><code>_v3</code>으로 저장했다</span></label>
+    </div>
+
+    <details class="quiz">
+      <summary><b>확인</b>자동 매치를 걸었는데 유튜브에서 소리가 작다. 왜인가?</summary>
+      <div class="a">프리미어의 자동 매치는 방송 기준인 <strong>-23 LUFS</strong>에 맞춥니다. 유튜브·인스타는 <strong>-16~-14 LUFS</strong>가 기준이라 6~9dB 작게 들립니다. 자동 매치 후 클립 볼륨을 +5~8dB 올리고 피크가 -3dB를 넘지 않는지 확인하십시오.</div>
+    </details>
+  </section>
+
+  <!-- ══════════ 6 ══════════ -->
+  <section class="lesson" id="l6" data-num="06" data-short="내보내기 &amp; 납품">
+    <div class="kicker">6강 · 납품</div>
+    <h1>최종 내보내기와 고객 납품</h1>
+    <p class="goal">실수 없이 파일을 뽑고, 납품 전에 스스로 검수하고, 안전하게 전달·보관합니다.</p>
+    <div class="meta">예상 40분 · 실습 1회(검수 + 내보내기)</div>
+
+    <h2><span class="num">6.1</span>내보내기 설정</h2>
+    <p><kbd>Ctrl</kbd>+<kbd>M</kbd> (Mac <kbd>Cmd</kbd>+<kbd>M</kbd>) → <strong>내보내기</strong> 화면.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>항목</th><th>값</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td>형식</td><td><strong>H.264</strong></td><td>mp4. 호환성이 가장 좋음</td></tr>
+          <tr><td>사전 설정</td><td><strong>소스 일치 — 높은 비트 전송률</strong></td><td>버전에 따라 <code>Match Source – Adaptive High Bitrate</code></td></tr>
+          <tr><td>해상도</td><td>1920×1080 또는 3840×2160</td><td>시퀀스와 동일하게</td></tr>
+          <tr><td>프레임레이트</td><td>시퀀스와 동일</td><td>바꾸지 않음</td></tr>
+          <tr><td>비트 전송률 인코딩</td><td><strong>VBR, 2 패스</strong></td><td>납품용</td></tr>
+          <tr><td>오디오</td><td>AAC · 320kbps · 48kHz</td><td></td></tr>
+          <tr><td>렌더링 품질</td><td><strong>최대</strong></td><td><code>최대 렌더링 품질 사용</code> 체크</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>해상도</th><th>프레임</th><th>대상 비트레이트</th><th>용도</th></tr></thead>
+        <tbody>
+          <tr><td>3840×2160</td><td>24/30p</td><td><strong>35~45 Mbps</strong></td><td>유튜브 4K, 기관 납품</td></tr>
+          <tr><td>3840×2160</td><td>60p</td><td>60~80 Mbps</td><td>4K 60p</td></tr>
+          <tr><td>1920×1080</td><td>24/30p</td><td><strong>15~20 Mbps</strong></td><td>일반 납품, 부모님 전달</td></tr>
+          <tr><td>1920×1080</td><td>60p</td><td>25~30 Mbps</td><td>행사 스케치</td></tr>
+          <tr><td>1080×1920</td><td>30p</td><td>12~20 Mbps</td><td>릴스·숏폼</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>VBR 2패스 vs 1패스</strong> — 2패스는 두 번 훑어 장면별로 비트를 배분해 품질이 고르고 용량 예측이 정확합니다. 대신 시간이 2배. <strong>납품은 2패스, 검토용은 1패스.</strong></p>
+    <p><strong>자막</strong> — <code>캡션</code> 탭에서 <strong>캡션 굽기</strong>를 켜면 영상에 새겨지고, <strong>사이드카 파일로 내보내기</strong>를 켜면 <code>.srt</code>가 함께 저장됩니다. <strong>둘 다</strong> 켜 두십시오.</p>
+    <pre>사는모양_20261205_어머니이야기_본편_v1.mp4
+   ↑        ↑         ↑        ↑    ↑
+  브랜드    납품일    제목     구분  버전</pre>
+    <p><strong><code>final</code>, <code>최종</code>, <code>진짜최종</code>은 쓰지 마십시오.</strong> 버전 번호로 관리합니다. 검토용은 <code>_검토용</code>, 납품용은 <code>_납품</code>.</p>
+
+    <h2><span class="num">6.2</span>납품 전 5분 최종 검수</h2>
+    <p>내보낸 뒤 <strong>반드시 재생해서</strong> 확인합니다. 타임라인에서 본 것과 파일이 다를 수 있습니다.</p>
+
+    <div class="ck-group">
+      <h4>화면</h4>
+      <label class="ck"><input type="checkbox" data-ck="p6-1"><span class="box"></span><span class="tx">첫 3초가 검은 화면이거나 잘린 말로 시작하지 않는다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-2"><span class="box"></span><span class="tx">마지막 3초가 갑자기 끊기지 않고 여운이 있다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-3"><span class="box"></span><span class="tx">자막이 화면 밖으로 잘리지 않았다 (특히 세로 영상)</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-4"><span class="box"></span><span class="tx">컷마다 색이 튀지 않는다 (특히 인물 교차 지점)</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-5"><span class="box"></span><span class="tx">B-roll이 너무 짧거나 길지 않다</span></label>
+    </div>
+
+    <div class="ck-group">
+      <h4>소리</h4>
+      <label class="ck"><input type="checkbox" data-ck="p6-6"><span class="box"></span><span class="tx">이어폰으로 들었을 때 목소리가 명료하다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-7"><span class="box"></span><span class="tx">스피커로 들었을 때 저음이 뭉개지지 않는다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-8"><span class="box"></span><span class="tx"><strong>휴대폰 스피커</strong>로도 들린다 (가장 작은 스피커 기준)</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-9"><span class="box"></span><span class="tx">BGM이 목소리를 덮지 않는다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-10"><span class="box"></span><span class="tx">시작과 끝에 갑작스러운 소리가 없다</span></label>
+    </div>
+
+    <div class="ck-group">
+      <h4>자막</h4>
+      <label class="ck"><input type="checkbox" data-ck="p6-11"><span class="box"></span><span class="tx">오탈자가 없다 (소리 내어 읽기)</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-12"><span class="box"></span><span class="tx">자막과 목소리가 어긋나지 않는다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-13"><span class="box"></span><span class="tx">숫자·이름이 정확하다</span></label>
+    </div>
+
+    <div class="ck-group">
+      <h4>내용 · 권리</h4>
+      <label class="ck"><input type="checkbox" data-ck="p6-14"><span class="box"></span><span class="tx">인물의 말이 <strong>의도와 다르게 잘려</strong> 있지 않다 (가장 중요)</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-15"><span class="box"></span><span class="tx">주소·차량번호·전화번호·약봉투 등 <strong>개인정보가 노출</strong>되지 않았다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-16"><span class="box"></span><span class="tx">BGM 저작권이 해결되었다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-17"><span class="box"></span><span class="tx">초상권·게재 동의 범위 안이다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-18"><span class="box"></span><span class="tx">기관 홍보용 얼굴 식별 영상은 별도 동의를 받았다</span></label>
+    </div>
+
+    <div class="ck-group">
+      <h4>파일</h4>
+      <label class="ck"><input type="checkbox" data-ck="p6-19"><span class="box"></span><span class="tx">재생 시간이 의도한 길이다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-20"><span class="box"></span><span class="tx">다른 기기(휴대폰·태블릿)에서도 재생된다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-21"><span class="box"></span><span class="tx">파일 크기가 전달 가능한 수준이다 (카카오톡 300MB 제한)</span></label>
+    </div>
+
+    <div class="warn">
+      <b>가장 흔한 사고 세 가지</b>
+      마지막 말이 잘린 것 · 첫 프레임이 검은 것 · BGM이 목소리를 덮은 것. 이 셋은 반드시 확인하십시오.
+    </div>
+
+    <h2><span class="num">6.3</span>납품 방식</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>방식</th><th>언제</th><th>주의</th></tr></thead>
+        <tbody>
+          <tr><td>클라우드 링크</td><td>대부분</td><td>구글 드라이브·네이버 MYBOX. <strong>링크 공개 범위</strong> 확인</td></tr>
+          <tr><td>USB·외장하드</td><td>기관, 대용량</td><td>파일 시스템 확인(exFAT)</td></tr>
+          <tr><td>방문 전달</td><td>어르신·부모님</td><td>태블릿에 담아 함께 보는 것이 가장 좋음</td></tr>
+          <tr><td>카카오톡</td><td>짧은 미리보기</td><td>300MB 제한, 화질 압축</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre>납품폴더/
+├── 사는모양_20261205_어머니이야기_본편_납품.mp4
+├── 사는모양_20261205_어머니이야기_본편_납품.srt
+└── (선택) 사는모양_20261205_어머니이야기_60초예고_납품.mp4</pre>
+    <p><strong>프로젝트 파일(.prproj)은 기본적으로 넘기지 않습니다.</strong> 2차 편집·수정은 별도 계약으로 두는 것이 일반적입니다. 넘겨야 한다면 원본 폴더 구조까지 함께 정리해 전달해야 상대가 열 수 있습니다.</p>
+
+    <h2><span class="num">6.4</span>백업</h2>
+    <p><strong>3-2-1 원칙</strong> — 3부(원본 + 백업 1 + 백업 2), 2종 매체(외장하드 + 클라우드), 1곳은 외부(집 밖).</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>대상</th><th>보관 기간</th><th>위치</th></tr></thead>
+        <tbody>
+          <tr><td>촬영 원본</td><td><strong>최소 3년</strong></td><td>외장하드 2대</td></tr>
+          <tr><td><code>.prproj</code></td><td>최소 3년</td><td>외장하드 + 클라우드</td></tr>
+          <tr><td>최종 mp4</td><td><strong>영구</strong></td><td>클라우드 + 외장하드</td></tr>
+          <tr><td>자막 <code>.srt</code></td><td>영구</td><td>최종본과 함께</td></tr>
+          <tr><td>동의서·촬영일지</td><td><strong>영구</strong></td><td>스캔 후 클라우드</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>삭제 전 필수 절차</b>
+      ① 복사한다 ② <strong>복사본을 실제로 재생</strong>해 본다 ③ 원본과 파일 수·용량을 비교한다 ④ 그 뒤에 원본을 정리한다. <strong>“복사했다”와 “확인했다”는 다릅니다.</strong>
+    </div>
+
+    <h2><span class="num">6.5</span>납품 후</h2>
+    <ul>
+      <li>상대가 <strong>실제로 열어 보았는지</strong> 확인합니다. “보내드렸습니다”로 끝내면 열리지 않은 채 일주일이 지나는 일이 흔합니다.</li>
+      <li>수정 요청은 <strong>횟수를 정해 둡니다.</strong> (예: 2회까지 무상, 이후 별도)</li>
+      <li>납품본을 본인이 다시 볼 수 있게 <strong>링크를 남겨 둡니다.</strong> 인물 기록은 그분과 가족에게 남는 자산입니다.</li>
+    </ul>
+
+    <div class="practice">
+      <h3>6강 실습 — 납품까지</h3>
+      <label class="ck"><input type="checkbox" data-ck="p6-22"><span class="box"></span><span class="tx">H.264 · VBR 2패스 · 최대 렌더링 품질로 내보냈다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-23"><span class="box"></span><span class="tx">캡션 굽기와 .srt를 함께 켰다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-24"><span class="box"></span><span class="tx">위 검수 체크리스트를 이어폰·스피커·휴대폰에서 모두 확인했다</span></label>
+      <label class="ck"><input type="checkbox" data-ck="p6-25"><span class="box"></span><span class="tx">파일명 규칙대로 이름을 붙이고, 원본·프로젝트·최종본을 백업했다</span></label>
+    </div>
+  </section>
+
+  <!-- ══════════ 7 부록 ══════════ -->
+  <section class="lesson" id="l7" data-num="07" data-short="부록 — 단축키 · Q&amp;A · 용어">
+    <div class="kicker">부록</div>
+    <h1>단축키 카드 · Q&amp;A · 용어 대응</h1>
+    <p class="goal">작업할 때 옆에 두는 참조 페이지.</p>
+    <div class="meta">인쇄하거나 태블릿에 띄워 두십시오</div>
+
+    <h2><span class="num">A</span>단축키 전체</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>기능</th><th>Windows</th><th>Mac</th></tr></thead>
+        <tbody>
+          <tr><td>선택 도구</td><td><kbd>V</kbd></td><td><kbd>V</kbd></td></tr>
+          <tr><td>자르기 도구</td><td><kbd>C</kbd></td><td><kbd>C</kbd></td></tr>
+          <tr><td>되감기 / 정지 / 재생</td><td><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></td><td>동일</td></tr>
+          <tr><td>재생헤드에서 자르기</td><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td><kbd>Cmd</kbd>+<kbd>K</kbd></td></tr>
+          <tr><td>리플 삭제</td><td><kbd>Shift</kbd>+<kbd>Delete</kbd></td><td><kbd>Shift</kbd>+<kbd>Fn</kbd>+<kbd>Delete</kbd></td></tr>
+          <tr><td>삭제 (빈 공간 유지)</td><td><kbd>Delete</kbd></td><td><kbd>Delete</kbd></td></tr>
+          <tr><td>리플 트림 인 / 아웃</td><td><kbd>Q</kbd> / <kbd>W</kbd></td><td><kbd>Q</kbd> / <kbd>W</kbd></td></tr>
+          <tr><td>링크 / 링크 해제</td><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td><kbd>Cmd</kbd>+<kbd>L</kbd></td></tr>
+          <tr><td>오디오 게인</td><td><kbd>G</kbd></td><td><kbd>G</kbd></td></tr>
+          <tr><td>클립 사용/사용 안 함</td><td><kbd>Shift</kbd>+<kbd>E</kbd></td><td><kbd>Shift</kbd>+<kbd>E</kbd></td></tr>
+          <tr><td>내보내기</td><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td><kbd>Cmd</kbd>+<kbd>M</kbd></td></tr>
+          <tr><td>저장 / 실행 취소</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td><kbd>Cmd</kbd>+<kbd>S</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd></td></tr>
+          <tr><td>확대 / 축소</td><td><kbd>=</kbd> / <kbd>-</kbd></td><td><kbd>=</kbd> / <kbd>-</kbd></td></tr>
+          <tr><td>트랙 높이</td><td><kbd>Alt</kbd>+휠</td><td><kbd>Option</kbd>+휠</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2><span class="num">B</span>자주 막히는 상황</h2>
+    <details class="quiz"><summary><b>Q1</b>영상과 소리를 합친 파일을 만들어야 하나요?</summary><div class="a">아니요. 타임라인에서 싱크만 맞추고 Link하면 끝입니다. 파일은 계속 두 개입니다.</div></details>
+    <details class="quiz"><summary><b>Q2</b>F2 소리가 너무 작게 들려요.</summary><div class="a">32bit float의 정상입니다. <kbd>G</kbd>로 게인을 +6~12dB 올리거나 피크 정규화 -3dB를 쓰십시오.</div></details>
+    <details class="quiz"><summary><b>Q3</b>자동 싱크가 안 됩니다.</summary><div class="a">카메라 마이크가 꺼져 있었거나 두 마이크의 소리가 너무 다르면 실패합니다. 박수 지점에서 수동으로 밀어 맞추십시오.</div></details>
+    <details class="quiz"><summary><b>Q4</b>컷을 했더니 소리만 남았어요.</summary><div class="a">V1과 A2가 링크되지 않은 상태입니다. 두 클립을 선택하고 <kbd>Ctrl</kbd>+<kbd>L</kbd>.</div></details>
+    <details class="quiz"><summary><b>Q5</b>영상이 스톱모션처럼 끊겨 보여요.</summary><div class="a">셔터가 너무 빠릅니다. 1/50으로 낮추십시오(ND 필요).</div></details>
+    <details class="quiz"><summary><b>Q6</b>컷마다 색이 달라요.</summary><div class="a">촬영에서 화이트밸런스를 고정하지 않았거나 자동 WB가 켜져 있었습니다. 루메트리 비교 보기로 맞출 수 있지만, 촬영에서 고정하는 것이 훨씬 쉽습니다.</div></details>
+    <details class="quiz"><summary><b>Q7</b>자막이 이상하게 나와요.</summary><div class="a">한국어 인식률은 95% 정도입니다. 반드시 듣고 고치십시오. 자동 자막은 초안입니다.</div></details>
+    <details class="quiz"><summary><b>Q8</b>내보낸 영상이 너무 커요.</summary><div class="a">비트레이트를 낮추십시오(FHD 15Mbps). 카카오톡 전달은 300MB 제한이 있습니다.</div></details>
+    <details class="quiz"><summary><b>Q9</b>다른 컴퓨터에서 미디어가 없다고 나와요.</summary><div class="a">원본 경로가 바뀌었습니다. 미디어 연결(Link Media)로 폴더를 다시 지정하십시오. 예방은 2강의 폴더 구조입니다.</div></details>
+    <details class="quiz"><summary><b>Q10</b>편집하다 컴퓨터가 꺼졌어요.</summary><div class="a"><code>06_프로젝트/Auto-Save</code>의 자동 저장본을 엽니다. 자동 저장 주기를 10분으로 줄여 두십시오.</div></details>
+
+    <h2><span class="num">C</span>사진 용어 ↔ 영상 용어</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>사진</th><th>영상</th><th>관계</th></tr></thead>
+        <tbody>
+          <tr><td>프레임(한 장)</td><td>프레임</td><td>같음</td></tr>
+          <tr><td>연사</td><td>프레임레이트</td><td>다름: 촬영 속도 vs 재생 속도</td></tr>
+          <tr><td>셔터스피드</td><td>셔터 (1/50 고정)</td><td>다름: 180도 법칙</td></tr>
+          <tr><td>조리개 · ISO</td><td>조리개 · ISO</td><td>같음</td></tr>
+          <tr><td>ND 필터</td><td>ND 필터</td><td>영상에서 필수</td></tr>
+          <tr><td>RAW</td><td>Log / 10bit</td><td>유사: 후보정 여유. 영상은 8bit가 흔함</td></tr>
+          <tr><td>JPG</td><td>Standard 프로파일</td><td>유사: 카메라가 완성</td></tr>
+          <tr><td>화이트밸런스</td><td>화이트밸런스</td><td>영상은 <strong>고정</strong></td></tr>
+          <tr><td>라이트룸</td><td>루메트리</td><td>거의 1:1</td></tr>
+          <tr><td>카탈로그(.lrcat)</td><td>프로젝트(.prproj)</td><td>같음: 원본을 가리키는 지시서</td></tr>
+          <tr><td>크롭</td><td>컷 / 트림</td><td>유사</td></tr>
+          <tr><td>레이어</td><td>트랙(V1, V2…)</td><td>유사: 위층이 덮음</td></tr>
+          <tr><td>인화지 크기</td><td>시퀀스 설정</td><td>유사: 출력 규격</td></tr>
+          <tr><td>현상 프리셋</td><td>LUT / 룩</td><td>유사</td></tr>
+          <tr><td>플래그·거부</td><td>텍스트 기반 1차 셀렉</td><td>유사</td></tr>
+          <tr><td>스마트 프리뷰</td><td>프록시</td><td>유사: 가벼운 사본</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pull">
+      <p>“사진을 오래 해 온 사람이 영상에서 가장 빨리 앞서는 지점은 빛과 프레임과 사람을 보는 눈입니다. 새로 배울 것은 규칙 세 가지와 단축키 여섯 개뿐입니다.”</p>
+      <div class="who">마지막으로</div>
+    </div>
+    <p>편집은 처음에 느립니다. 첫 3분짜리 영상에 열 시간이 걸리는 것이 정상입니다. 두 번째는 다섯 시간, 세 번째는 세 시간이 됩니다. <strong>완성해서 내보내는 경험이 한 번 있는 것이, 강의를 세 번 읽는 것보다 낫습니다.</strong></p>
+  </section>
+
+  </main>
+</div>
+
+<div class="pager">
+  <button id="prevBtn">← 이전</button>
+  <button id="nextBtn">다음 →</button>
+</div>
+
+<script>
+(function(){
+  var lessons=[].slice.call(document.querySelectorAll('.lesson'));
+  var nav=document.getElementById('nav');
+  var side=document.getElementById('side');
+  var scrim=document.getElementById('scrim');
+  var menuBtn=document.getElementById('menuBtn');
+  var tpFill=document.getElementById('tpFill'), tpNum=document.getElementById('tpNum');
+  var sideFill=document.getElementById('sideFill'), sidePct=document.getElementById('sidePct');
+  var prevBtn=document.getElementById('prevBtn'), nextBtn=document.getElementById('nextBtn');
+  var resetBtn=document.getElementById('resetBtn');
+  var cur=0, PRE='vec.ck.';
+
+  /* build nav */
+  lessons.forEach(function(sec,i){
+    var b=document.createElement('button');
+    b.className='navitem';
+    b.type='button';
+    b.innerHTML='<span class="n">'+sec.dataset.num+'</span><span class="t">'+sec.dataset.short+'</span><span class="c"></span>';
+    b.addEventListener('click',function(){go(i);});
+    nav.appendChild(b);
+  });
+  var navItems=[].slice.call(nav.children);
+
+  function counts(){
+    var total=0, done=0;
+    lessons.forEach(function(sec,i){
+      var boxes=[].slice.call(sec.querySelectorAll('[data-ck]'));
+      var d=boxes.filter(function(x){return x.checked;}).length;
+      total+=boxes.length; done+=d;
+      navItems[i].querySelector('.c').textContent = boxes.length? (d+'/'+boxes.length) : '';
+      navItems[i].classList.toggle('done', boxes.length>0 && d===boxes.length);
+    });
+    return {total:total,done:done};
+  }
+
+  function paint(){
+    var c=counts();
+    var pct=c.total? Math.round(c.done/c.total*100):0;
+    tpFill.style.width=pct+'%'; sideFill.style.width=pct+'%';
+    tpNum.textContent=pct+'%'; sidePct.textContent=pct+'%';
+  }
+
+  function go(i,noHash){
+    if(i<0||i>=lessons.length) return;
+    cur=i;
+    lessons.forEach(function(s,k){s.classList.toggle('on',k===i);});
+    navItems.forEach(function(n,k){n.classList.toggle('on',k===i);});
+    prevBtn.disabled = i===0;
+    nextBtn.disabled = i===lessons.length-1;
+    prevBtn.textContent = i===0? '← 이전' : '← '+lessons[i-1].dataset.short;
+    nextBtn.textContent = i===lessons.length-1? '다음 →' : lessons[i+1].dataset.short+' →';
+    if(!noHash){ try{ history.replaceState(null,'','#'+lessons[i].id); }catch(e){} }
+    window.scrollTo(0,0);
+    side.classList.remove('open'); scrim.classList.remove('on');
+  }
+
+  /* checkboxes */
+  [].slice.call(document.querySelectorAll('[data-ck]')).forEach(function(el){
+    var k=PRE+el.dataset.ck;
+    try{ if(localStorage.getItem(k)==='1') el.checked=true; }catch(e){}
+    el.addEventListener('change',function(){
+      try{
+        if(el.checked) localStorage.setItem(k,'1');
+        else localStorage.removeItem(k);
+      }catch(e){}
+      paint();
+    });
+  });
+
+  prevBtn.addEventListener('click',function(){go(cur-1);});
+  nextBtn.addEventListener('click',function(){go(cur+1);});
+  menuBtn.addEventListener('click',function(){
+    side.classList.toggle('open');
+    scrim.classList.toggle('on');
+  });
+  scrim.addEventListener('click',function(){
+    side.classList.remove('open'); scrim.classList.remove('on');
+  });
+
+  /* reset — two step, no browser dialog */
+  var armed=false;
+  resetBtn.addEventListener('click',function(){
+    if(!armed){
+      armed=true; resetBtn.textContent='한 번 더 누르면 지워집니다';
+      setTimeout(function(){ if(armed){ armed=false; resetBtn.textContent='체크 기록 지우기'; } },4000);
+      return;
+    }
+    [].slice.call(document.querySelectorAll('[data-ck]')).forEach(function(el){
+      el.checked=false;
+      try{ localStorage.removeItem(PRE+el.dataset.ck); }catch(e){}
+    });
+    armed=false; resetBtn.textContent='체크 기록 지우기';
+    paint();
+  });
+
+  document.addEventListener('keydown',function(e){
+    if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if(e.key==='ArrowRight' && !nextBtn.disabled){ go(cur+1); }
+    if(e.key==='ArrowLeft' && !prevBtn.disabled){ go(cur-1); }
+  });
+
+  var start=0;
+  if(location.hash){
+    var idx=lessons.findIndex(function(s){return '#'+s.id===location.hash;});
+    if(idx>=0) start=idx;
+  }
+  go(start,true);
+  paint();
+})();
+</script>
+</body>
+</html>
