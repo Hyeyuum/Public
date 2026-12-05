@@ -2004,61 +2004,116 @@
   }
 
   // --- Core Algorithm 2: Red Thread Stitch + Single Punching ---
+  // --- Core Algorithm 2: Red Thread Stitch (follows zigzag / continuous drag path) ---
+  function simplifyStitchPath(pts, epsilon) {
+    if (pts.length <= 2) return pts;
+    const pFirst = pts[0];
+    const pLast = pts[pts.length - 1];
+    const dx = pLast.x - pFirst.x;
+    const dy = pLast.y - pFirst.y;
+    const lenSq = dx * dx + dy * dy;
+    let maxDist = 0;
+    let maxIdx = 0;
+    for (let i = 1; i < pts.length - 1; i++) {
+      let d;
+      if (lenSq === 0) {
+        d = Math.hypot(pts[i].x - pFirst.x, pts[i].y - pFirst.y);
+      } else {
+        const t = ((pts[i].x - pFirst.x) * dx + (pts[i].y - pFirst.y) * dy) / lenSq;
+        const projX = pFirst.x + t * dx;
+        const projY = pFirst.y + t * dy;
+        d = Math.hypot(pts[i].x - projX, pts[i].y - projY);
+      }
+      if (d > maxDist) {
+        maxDist = d;
+        maxIdx = i;
+      }
+    }
+    if (maxDist > epsilon) {
+      const left = simplifyStitchPath(pts.slice(0, maxIdx + 1), epsilon);
+      const right = simplifyStitchPath(pts.slice(maxIdx), epsilon);
+      return [...left.slice(0, -1), ...right];
+    }
+    return [pFirst, pLast];
+  }
+
   function applyRedStitch(points) {
     pushHistory();
     const s = Number(attachScaleRange.value);
-    const pStart = points[0];
-    const pEnd = points[points.length - 1];
-    const len = Math.hypot(pEnd.x - pStart.x, pEnd.y - pStart.y);
-    const sag = Math.min(18, len * 0.12);
-    const mid = {
-      x: (pStart.x + pEnd.x) * 0.5 + (Math.random() - 0.5) * sag,
-      y: (pStart.y + pEnd.y) * 0.5 + (Math.random() - 0.5) * sag
-    };
+
+    // Extract corners from zigzag/continuous drag using RDP simplification
+    const epsilon = Math.max(10, 14 * s);
+    let nodes = simplifyStitchPath(points, epsilon);
+
+    // Filter out micro-segments shorter than hole diameter
+    const minSeg = 8 * s;
+    const filtered = [nodes[0]];
+    for (let i = 1; i < nodes.length; i++) {
+      const prev = filtered[filtered.length - 1];
+      if (Math.hypot(nodes[i].x - prev.x, nodes[i].y - prev.y) >= minSeg || i === nodes.length - 1) {
+        filtered.push(nodes[i]);
+      }
+    }
+    if (filtered.length < 2) {
+      filtered.push(points[points.length - 1]);
+    }
 
     const g = workCanvas.getContext('2d');
     g.save();
 
-    // Single punching holes at both ends
-    [pStart, pEnd].forEach(pt => {
+    // 1) Punching holes at every stitch turning point
+    filtered.forEach(pt => {
       g.beginPath();
-      g.arc(pt.x, pt.y, 4.2 * s, 0, Math.PI * 2);
+      g.arc(pt.x, pt.y, 4.0 * s, 0, Math.PI * 2);
       g.fillStyle = '#09090b';
       g.fill();
       g.lineWidth = 1.1 * s;
-      g.strokeStyle = 'rgba(255,255,255,0.5)';
+      g.strokeStyle = 'rgba(255,255,255,0.48)';
       g.stroke();
     });
 
-    // Red thread shadow
-    g.beginPath();
-    g.moveTo(pStart.x, pStart.y);
-    g.quadraticCurveTo(mid.x, mid.y, pEnd.x, pEnd.y);
-    g.strokeStyle = 'rgba(0,0,0,0.45)';
-    g.lineWidth = 4.6 * s;
-    g.lineCap = 'round';
-    g.stroke();
+    // 2) Draw each stitch segment along the zigzag path
+    const stitchCount = filtered.length - 1;
+    for (let i = 0; i < stitchCount; i++) {
+      const a = filtered[i];
+      const b = filtered[i + 1];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      const sag = Math.min(12 * s, len * 0.08);
+      const mid = {
+        x: (a.x + b.x) * 0.5 + (Math.random() - 0.5) * sag,
+        y: (a.y + b.y) * 0.5 + (Math.random() - 0.5) * sag
+      };
 
-    // Red thread body (#c81e1e)
-    g.beginPath();
-    g.moveTo(pStart.x, pStart.y);
-    g.quadraticCurveTo(mid.x, mid.y, pEnd.x, pEnd.y);
-    g.strokeStyle = '#c81e1e';
-    g.lineWidth = 3.0 * s;
-    g.lineCap = 'round';
-    g.stroke();
+      // Red thread shadow
+      g.beginPath();
+      g.moveTo(a.x, a.y);
+      g.quadraticCurveTo(mid.x, mid.y, b.x, b.y);
+      g.strokeStyle = 'rgba(0,0,0,0.45)';
+      g.lineWidth = 4.6 * s;
+      g.lineCap = 'round';
+      g.stroke();
 
-    // Subtle thread highlight
-    g.beginPath();
-    g.moveTo(pStart.x, pStart.y);
-    g.quadraticCurveTo(mid.x, mid.y, pEnd.x, pEnd.y);
-    g.strokeStyle = 'rgba(255, 175, 175, 0.35)';
-    g.lineWidth = 0.9 * s;
-    g.stroke();
+      // Red thread body (#c81e1e)
+      g.beginPath();
+      g.moveTo(a.x, a.y);
+      g.quadraticCurveTo(mid.x, mid.y, b.x, b.y);
+      g.strokeStyle = '#c81e1e';
+      g.lineWidth = 3.0 * s;
+      g.lineCap = 'round';
+      g.stroke();
+
+      // Subtle thread highlight
+      g.beginPath();
+      g.moveTo(a.x, a.y);
+      g.quadraticCurveTo(mid.x, mid.y, b.x, b.y);
+      g.strokeStyle = 'rgba(255, 175, 175, 0.35)';
+      g.lineWidth = 0.9 * s;
+      g.stroke();
+    }
 
     g.restore();
     renderMain();
-    statusMsg.textContent = '빨간 실 꿰매기 1땀 추가됨';
+    statusMsg.textContent = `빨간 실 꿰매기 ${stitchCount}땀 추가됨`;
   }
 
   // --- Core Algorithm 3: Metal Staple ---
