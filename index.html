@@ -393,6 +393,19 @@
     text-align: center;
     min-height: 16px;
   }
+
+  .kbd-hint {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 4px;
+    font-size: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    line-height: 1.2;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.72);
+    vertical-align: middle;
+  }
 </style>
 </head>
 <body>
@@ -403,19 +416,19 @@
       <div class="brand-sub">비선형적 응축 · 구도·빨간 실 테스트</div>
     </div>
     <div class="top-actions">
-      <label class="btn btn-primary" for="photoInput">사진 열기</label>
+      <label class="btn btn-primary" for="photoInput">사진 열기 <span class="kbd-hint">O</span></label>
       <input id="photoInput" class="file-input" type="file" accept="image/*,.heic,.heif">
-      <button id="saveBtn" class="btn btn-accent">PNG 저장</button>
+      <button id="saveBtn" class="btn btn-accent">PNG 저장 <span class="kbd-hint">S</span></button>
     </div>
   </header>
 
   <main class="workspace">
     <section id="stageWrap" class="stage-wrap bg-dark">
       <div class="zoom-bar">
-        <button id="zoomOutBtn" class="zoom-btn" type="button" title="축소">－</button>
-        <button id="zoomResetBtn" class="zoom-btn" type="button" title="원래 크기">1.0x</button>
-        <button id="zoomInBtn" class="zoom-btn" type="button" title="확대">＋</button>
-        <button id="panToggleBtn" class="zoom-btn" type="button" title="화면 이동">✋ 이동</button>
+        <button id="zoomOutBtn" class="zoom-btn" type="button" title="축소 (-)">－</button>
+        <button id="zoomResetBtn" class="zoom-btn" type="button" title="원래 크기 (0)">1.0x</button>
+        <button id="zoomInBtn" class="zoom-btn" type="button" title="확대 (+)">＋</button>
+        <button id="panToggleBtn" class="zoom-btn" type="button" title="화면 이동 (H)">✋ 이동 (H)</button>
       </div>
       <div id="canvasViewport" class="canvas-viewport">
         <canvas id="mainCanvas"></canvas>
@@ -427,23 +440,23 @@
       <div class="card">
         <div class="section-label">작업 도구</div>
         <div class="tool-grid">
-          <button class="seg-btn active" data-tool="tear" type="button">✂️ 찢기</button>
-          <button class="seg-btn" data-tool="stitch" type="button">🪡 빨간 실</button>
-          <button class="seg-btn" data-tool="staple" type="button">📎 스테이플</button>
-          <button class="seg-btn" data-tool="masking_tape" type="button">🩹 종이테이프</button>
-          <button class="seg-btn" data-tool="clear_tape" type="button">🎞️ 투명테이프</button>
-          <button class="seg-btn" data-tool="punch" type="button">🕳️ 펀칭구멍</button>
+          <button class="seg-btn active" data-tool="tear" type="button">✂️ 찢기 <span class="kbd-hint">1</span></button>
+          <button class="seg-btn" data-tool="stitch" type="button">🪡 빨간 실 <span class="kbd-hint">2</span></button>
+          <button class="seg-btn" data-tool="staple" type="button">📎 스테이플 <span class="kbd-hint">3</span></button>
+          <button class="seg-btn" data-tool="masking_tape" type="button">🩹 종이테이프 <span class="kbd-hint">4</span></button>
+          <button class="seg-btn" data-tool="clear_tape" type="button">🎞️ 투명테이프 <span class="kbd-hint">5</span></button>
+          <button class="seg-btn" data-tool="punch" type="button">🕳️ 펀칭구멍 <span class="kbd-hint">6</span></button>
         </div>
         <div class="action-grid">
-          <button id="randomLineTearBtn" class="btn" type="button">〰️ 무작위 선 찢기</button>
-          <button id="randomSmoothTearBtn" class="btn" type="button">🌊 지그재그 없는 선</button>
+          <button id="randomLineTearBtn" class="btn" type="button">〰️ 무작위 선 <span class="kbd-hint">Q</span></button>
+          <button id="randomSmoothTearBtn" class="btn" type="button">🌊 부드러운 선 <span class="kbd-hint">W</span></button>
         </div>
         <div class="action-grid">
-          <button id="randomShapeTearBtn" class="btn" type="button">🔷 무작위 도형 찢기</button>
-          <button id="undoBtn" class="btn" type="button" disabled>되돌리기 (⌘Z)</button>
+          <button id="randomShapeTearBtn" class="btn" type="button">🔷 무작위 도형 <span class="kbd-hint">E</span></button>
+          <button id="undoBtn" class="btn" type="button" disabled>되돌리기 <span class="kbd-hint">⌘Z</span></button>
         </div>
         <div class="action-grid">
-          <button id="resetBtn" class="btn" type="button">원본 초기화</button>
+          <button id="resetBtn" class="btn" type="button">원본 초기화 <span class="kbd-hint">R</span></button>
           <button id="sampleBtn" class="btn" type="button">샘플 사진 불러오기</button>
         </div>
       </div>
@@ -818,13 +831,88 @@
   });
 
   window.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
-      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea') return;
-      if (!undoBtn.disabled) {
-        e.preventDefault();
-        undoBtn.click();
+    const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+    if (tag === 'input' && document.activeElement.type !== 'range' && document.activeElement.type !== 'file') return;
+    if (tag === 'textarea') return;
+
+    const code = e.code;
+    const key = e.key.toLowerCase();
+    const hasMod = e.metaKey || e.ctrlKey;
+
+    // Modifier shortcuts: Cmd/Ctrl + Z / S / O
+    if (hasMod && !e.altKey) {
+      if (!e.shiftKey && (code === 'KeyZ' || key === 'z')) {
+        if (!undoBtn.disabled) {
+          e.preventDefault();
+          undoBtn.click();
+        }
+        return;
       }
+      if (!e.shiftKey && (code === 'KeyS' || key === 's')) {
+        e.preventDefault();
+        saveBtn.click();
+        return;
+      }
+      if (!e.shiftKey && (code === 'KeyO' || key === 'o')) {
+        e.preventDefault();
+        photoInput.click();
+        return;
+      }
+      return;
+    }
+
+    if (e.altKey) return;
+
+    // Single-key shortcuts (also work under Korean IME via e.code)
+    const toolMap = {
+      Digit1: 'tear',
+      Digit2: 'stitch',
+      Digit3: 'staple',
+      Digit4: 'masking_tape',
+      Digit5: 'clear_tape',
+      Digit6: 'punch'
+    };
+    if (toolMap[code]) {
+      e.preventDefault();
+      const btn = document.querySelector(`.tool-grid .seg-btn[data-tool="${toolMap[code]}"]`);
+      if (btn) btn.click();
+      return;
+    }
+
+    if (code === 'KeyQ' || key === 'q') {
+      e.preventDefault();
+      randomLineTearBtn.click();
+    } else if (code === 'KeyW' || key === 'w') {
+      e.preventDefault();
+      randomSmoothTearBtn.click();
+    } else if (code === 'KeyE' || key === 'e') {
+      e.preventDefault();
+      randomShapeTearBtn.click();
+    } else if (code === 'KeyR' || key === 'r') {
+      e.preventDefault();
+      resetBtn.click();
+    } else if (code === 'KeyT' || key === 't') {
+      e.preventDefault();
+      if (tearScope === 'full') tearModePartialBtn.click();
+      else tearModeFullBtn.click();
+    } else if (code === 'KeyH' || key === 'h') {
+      e.preventDefault();
+      panToggleBtn.click();
+    } else if (code === 'KeyS' || key === 's') {
+      e.preventDefault();
+      saveBtn.click();
+    } else if (code === 'KeyO' || key === 'o') {
+      e.preventDefault();
+      photoInput.click();
+    } else if (code === 'Equal' || key === '+' || key === '=') {
+      e.preventDefault();
+      zoomInBtn.click();
+    } else if (code === 'Minus' || key === '-') {
+      e.preventDefault();
+      zoomOutBtn.click();
+    } else if (code === 'Digit0' || key === '0') {
+      e.preventDefault();
+      zoomResetBtn.click();
     }
   });
 
